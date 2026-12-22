@@ -1,0 +1,38 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Admin.Master.cs" Inherits="AHTech.Web.Admin.AdminMaster" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%: Page.Title %> | AH! Tech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <asp:PlaceHolder runat="server">
+        <link href="<%= AHTech.Web.Asset.Url("/Content/site.css") %>" rel="stylesheet" />
+    </asp:PlaceHolder>
+</head>
+<body data-user="admin" data-uid="<%= AHTech.Web.CurrentUser.Get().Id %>" class="admin">
+    <aside class="sidebar">
+        <a href="/Admin/Default.aspx" class="logo"><!--#include virtual="/Content/logo.html" --><small>ADMIN</small></a>
+        <p class="side-title">QUẢN TRỊ</p>
+        <nav aria-label="Quản trị">
+            <%-- Menu lấy từ bảng Menus, Position bằng 1 --%>
+            <asp:Repeater ID="rptMenu" runat="server" EnableViewState="false" ItemType="AHTech.Application.MenuDto">
+                <ItemTemplate><a class="<%# Active(Item.Url) %>" href="<%#: Item.Url %>"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="<%# Icon(Item.Url) %>" /></svg><%#: Item.Label %></a></ItemTemplate>
+            </asp:Repeater>
+        </nav>
+        <div class="sidebar-end">
+            <a href="/Default.aspx"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6" /></svg>Xem trang bán hàng</a>
+            <form action="/Logout.aspx" method="post"><button class="link" type="submit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>Đăng xuất</button></form>
+            <div class="me"><b>QT</b><span><%: AHTech.Web.CurrentUser.Get().FullName %><small><%: AHTech.Web.CurrentUser.Get().Email %></small></span></div>
+        </div>
+    </aside>
+    <main id="main" class="admin-main">
+        <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+    </main>
+    <%-- Trợ lý chat, hiện ở mọi trang quản trị --%>
+    <div data-react="chat"></div>
+    <script type="module" src="<%= AHTech.Web.Asset.Url("/Scripts/app/app.js") %>"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+﻿<%@ WebHandler Language="C#" CodeBehind="Chat.ashx.cs" Class="AHTech.Web.Api.ChatHandler" %>

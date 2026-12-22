@@ -1,0 +1,34 @@
+﻿using System;
+using System.Diagnostics;
+using System.Web;
+
+namespace AHTech.Web
+{
+    public class Global : HttpApplication
+    {
+        /// <summary>Có Session rồi, chặn trang mà menu đã bị tắt quyền cho người này.</summary>
+        protected void Application_PostAcquireRequestState(object sender, EventArgs e)
+        {
+            MenuGuard.Check(Context);
+        }
+
+        /// <summary>Mọi lỗi mà trang không tự bắt đều chạy qua đây.</summary>
+        protected void Application_Error(object sender, EventArgs e)
+        {
+            var error = Server.GetLastError();
+            var http = error as HttpException;
+            var missing = http != null && http.GetHttpCode() == 404;
+
+            // Chi tiết lỗi chỉ ghi lại trên máy chủ, không đưa cho người dùng
+            if (!missing) Trace.TraceError(error.ToString());
+            Server.ClearError();
+            Response.Clear();
+            Response.StatusCode = missing ? 404 : 500;
+            if (missing) return; // IIS sẽ chạy NotFound.aspx, khai trong Web.config
+
+            Response.TrySkipIisCustomErrors = true;
+            Response.ContentType = "text/html; charset=utf-8";
+            Response.WriteFile("~/Error.html");
+        }
+    }
+}

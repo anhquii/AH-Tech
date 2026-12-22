@@ -1,0 +1,124 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="AHTech.Web.SiteMaster" EnableViewState="false" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%: Page.Title %> | AH! Tech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <asp:PlaceHolder runat="server">
+        <link href="<%= AHTech.Web.Asset.Url("/Content/site.css") %>" rel="stylesheet" />
+    </asp:PlaceHolder>
+</head>
+<body data-user="<%= UserKind %>" data-uid="<%= User == null ? "" : User.Id.ToString() %>">
+    <a class="skip" href="#main">Bỏ qua menu</a>
+    <header class="site-header">
+        <div class="wrap nav">
+            <a href="/Default.aspx" class="logo" aria-label="AH! Tech, về trang chủ"><!--#include virtual="/Content/logo.html" --></a>
+            <nav class="menu" aria-label="Danh mục chính">
+                <%-- Menu lấy từ bảng Menus. Repeater ngoài: mục cha. Repeater trong: mục con. --%>
+                <ul>
+                    <li><a href="/Default.aspx"<%= Current("/Default.aspx") %>>Trang chủ</a></li>
+                    <asp:Repeater ID="rptMenu" runat="server" ItemType="AHTech.Application.MenuDto">
+                        <ItemTemplate>
+                            <li>
+                                <a href="<%#: Item.Url %>"<%# Current(Item.Url) %>><%#: Item.Label %><asp:PlaceHolder runat="server" Visible="<%# Item.Children.Count > 0 %>"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></asp:PlaceHolder></a>
+                                <asp:PlaceHolder runat="server" Visible="<%# Item.Children.Count > 0 %>">
+                                    <ul class="submenu">
+                                        <li class="all"><a href="<%#: Item.Url %>">Tất cả <%#: Item.Label.ToLower() %><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></a></li>
+                                </asp:PlaceHolder>
+                                <asp:Repeater runat="server" ItemType="AHTech.Application.MenuDto"
+                                    DataSource="<%# Item.Children %>" Visible="<%# Item.Children.Count > 0 %>">
+                                    <ItemTemplate><li><a href="<%#: Item.Url %>"><%#: Item.Label %></a></li></ItemTemplate>
+                                    <FooterTemplate></ul></FooterTemplate>
+                                </asp:Repeater>
+                            </li>
+                        </ItemTemplate>
+                    </asp:Repeater>
+                </ul>
+            </nav>
+            <div class="account">
+                <%-- Bấm kính lúp thì ô tìm trải ra, thay chỗ menu --%>
+                <details class="search">
+                    <summary aria-label="Tìm sản phẩm" title="Tìm sản phẩm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" /></svg></summary>
+                    <form action="/Shop.aspx" method="get" role="search">
+                        <label><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" /></svg><input type="search" name="q" placeholder="Tìm theo tên hoặc hãng" aria-label="Tìm sản phẩm" /></label>
+                        <button type="button" class="link" data-close-search>Hủy</button>
+                    </form>
+                </details>
+                <%-- Menu tài khoản lấy từ bảng Menus, lọc theo quyền của vai trò --%>
+                <asp:Repeater ID="rptAccount" runat="server" ItemType="AHTech.Application.MenuDto">
+                    <ItemTemplate><%# AccountLink(Item) %></ItemTemplate>
+                </asp:Repeater>
+                <% if (User != null) { %>
+                    <% if (User.IsAdmin) { %>
+                        <a href="/Admin/Default.aspx"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6" /></svg>Quản trị</a>
+                    <% } %>
+                    <details class="me-menu">
+                        <summary><i aria-hidden="true"><%: User.Initial %></i><%: User.FullName %><% if (User.IsAdmin) { %><small>Admin</small><% } %><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg></summary>
+                        <div>
+                            <p><i aria-hidden="true"><%: User.Initial %></i><span><b><%: User.FullName %></b><%: User.Email %></span></p>
+                            <% if (User.IsAdmin) { %><a href="/Admin/Default.aspx"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6" /></svg>Trang quản trị</a><% } %>
+                            <asp:Repeater ID="rptMyMenu" runat="server" ItemType="AHTech.Application.MenuDto">
+                                <ItemTemplate><a href="<%#: Item.Url %>"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1zM16 8H8M16 12H8M13 16H8" /></svg><%#: Item.Label %></a></ItemTemplate>
+                            </asp:Repeater>
+                            <form action="/Logout.aspx" method="post"><button type="submit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>Đăng xuất</button></form>
+                        </div>
+                    </details>
+                <% } %>
+            </div>
+        </div>
+    </header>
+    <main id="main">
+        <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+    </main>
+    <footer class="site-footer">
+        <div class="wrap">
+            <div class="foot-grid">
+                <div>
+                    <!--#include virtual="/Content/logo.html" -->
+                    <p>Điện thoại, laptop và bàn phím. Đặt trực tuyến, theo dõi đơn từng bước.</p>
+                    <button type="button" class="foot-ask" onclick="window.dispatchEvent(new Event('open-chat'))"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z" /></svg>Hỏi trợ lý</button>
+                </div>
+                <div>
+                    <h2>Mua sắm</h2>
+                    <ul>
+                        <asp:Repeater ID="rptFootShop" runat="server" ItemType="AHTech.Application.MenuDto">
+                            <ItemTemplate><li><a href="<%#: Item.Url %>"><%#: Item.Label %></a></li></ItemTemplate>
+                        </asp:Repeater>
+                        <li><a href="/Shop.aspx">Tất cả sản phẩm</a></li>
+                    </ul>
+                </div>
+                <asp:PlaceHolder ID="phFootAccount" runat="server">
+                <div>
+                    <h2>Tài khoản</h2>
+                    <ul>
+                        <asp:Repeater ID="rptFootAccount" runat="server" ItemType="AHTech.Application.MenuDto">
+                            <ItemTemplate><li><a href="<%#: Item.Url %>"><%#: Item.Label %></a></li></ItemTemplate>
+                        </asp:Repeater>
+                    </ul>
+                </div>
+                </asp:PlaceHolder>
+                <div>
+                    <h2>Mua ở AH! Tech</h2>
+                    <ul class="ticks">
+                        <li>Miễn phí vận chuyển mọi đơn</li>
+                        <li>Trả khi nhận hàng hoặc chuyển khoản bằng mã QR</li>
+                        <li>Hủy được khi đơn còn Chờ xác nhận</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="foot-end">
+                <span>© 2026 AH! Tech · Bài tập lớn môn ASP.NET Web Forms</span>
+                <span><span class="fake">GIẢ LẬP</span>Hàng và giao hàng là giả lập. Riêng chuyển khoản là tiền thật.</span>
+            </div>
+        </div>
+    </footer>
+    <%-- Trợ lý chat, hiện ở mọi trang của cửa hàng --%>
+    <div data-react="chat"></div>
+    <script src="<%= AHTech.Web.Asset.Url("/Content/nav.js") %>"></script>
+    <script type="module" src="<%= AHTech.Web.Asset.Url("/Scripts/app/app.js") %>"></script>
+</body>
+</html>

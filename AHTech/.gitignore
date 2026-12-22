@@ -1,0 +1,21 @@
+node_modules/
+bin/
+obj/
+.vs/
+packages/
+Uploads/
+*.user
+
+# Bản đóng gói để lên host, tạo lại bằng dang_web.ps1
+publish/
+publish-sql/
+publish.zip
+
+# Key và mật khẩu
+secrets.config
+connections.config
+.env*
+
+# Script riêng cho host thật, có tên máy chủ và tài khoản CSDL
+nap_csdl_host.ps1
+doi_admin.ps1

@@ -1,0 +1,3 @@
+<connectionStrings>
+  <add name="AHTech" connectionString="Data Source=MAY_CHU;Initial Catalog=TEN_CSDL;User ID=TAI_KHOAN;Password=MAT_KHAU;TrustServerCertificate=True" providerName="System.Data.SqlClient" />
+</connectionStrings>

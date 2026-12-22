@@ -1,0 +1,1 @@
+﻿<%@ WebHandler Language="C#" CodeBehind="Payment.ashx.cs" Class="AHTech.Web.Api.PaymentHandler" %>

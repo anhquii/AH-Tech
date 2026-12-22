@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AHTech.Domain/AHTech.Domain.csproj" Id="a1b7c0d1-1111-4a11-9a11-000000000001" />
+  <Project Path="AHTech.Application/AHTech.Application.csproj" Id="a1b7c0d1-1111-4a11-9a11-000000000002" />
+  <Project Path="AHTech.Infrastructure/AHTech.Infrastructure.csproj" Id="a1b7c0d1-1111-4a11-9a11-000000000003" />
+  <Project Path="AHTech.Web/AHTech.Web.csproj" Id="2d48711e-3a1b-4b27-897d-9576b4141700" />
+</Solution>
