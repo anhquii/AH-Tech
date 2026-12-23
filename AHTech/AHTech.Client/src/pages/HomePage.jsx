@@ -7,21 +7,19 @@ import useAddToCart from '../components/useAddToCart';
 const FEATURED = ['DT-APL-01', 'DT-SAM-01', 'LT-APL-01', 'BP-KEY-01'];
 const STAR = 'BP-KEY-01';
 
-// Chín thẻ của mỗi bên hành lang: ảnh cận cảnh trong Content/img/hero, xen hai thẻ chỉ có ánh sáng.
-const HALL = ['cam-xiaomi2', 'canh-mac', 'phim-xanh', 'light-a', 'hoa-laptop', 'cam-iphone', 'neon-mac', 'light-b', 'vong-laptop'];
+// Chín thẻ của mỗi bên hành lang: ảnh cận cảnh trong Content/img/hero, tên theo SKU. Camera xen bàn phím, laptop.
+const HALL = ['dt-apl-01', 'bp-key-01', 'dt-xia-02', 'lt-asu-01', 'dt-sam-01', 'bp-key-02', 'dt-xia-01', 'bp-akk-01', 'lt-apl-01'];
 const SECONDS = 22; // một thẻ đi hết hành lang trong 22 giây, bằng số trong site.css
 
 /** Một dãy thẻ. --d là độ trễ, làm các thẻ cách đều nhau và lớp phủ tối chạy cùng nhịp với thẻ.
     Mặt thẻ vẽ hai lần: lần hai lật ngược làm bóng trên sàn. */
 function Rail({ side }) {
   return HALL.map((name, i) => {
-    const face = (extra) => (name.startsWith('light')
-      ? <div className={`face ${name}${extra}`} />
-      : <img className={`face${extra}`} src={`/Content/img/hero/${name}.webp`} alt="" />);
+    const src = `/Content/img/hero/${name}.webp`;
     return (
       <div key={name} className={`rail-card ${side}`} style={{ '--d': `${(-SECONDS / HALL.length) * i}s` }}>
-        {face('')}
-        {face(' mirror')}
+        <img className="face" src={src} alt="" />
+        <img className="face mirror" src={src} alt="" />
       </div>
     );
   });
