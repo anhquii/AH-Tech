@@ -4,11 +4,26 @@
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title><%: Page.Title %> | AH! Tech</title>
+    <title><%: PageTitle %></title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <asp:PlaceHolder runat="server">
+        <%-- Trang nào khai Seo.Path thì Google được đưa lên, còn lại thì không --%>
+        <% if (string.IsNullOrEmpty(Seo.Path)) { %>
+        <meta name="robots" content="noindex" />
+        <% } else { %>
+        <meta name="description" content="<%: Seo.Description %>" />
+        <link rel="canonical" href="<%: AHTech.Web.Seo.Absolute(Seo.Path) %>" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="AH! Tech" />
+        <meta property="og:locale" content="vi_VN" />
+        <meta property="og:url" content="<%: AHTech.Web.Seo.Absolute(Seo.Path) %>" />
+        <meta property="og:title" content="<%: PageTitle %>" />
+        <meta property="og:description" content="<%: Seo.Description %>" />
+        <meta property="og:image" content="<%: AHTech.Web.Seo.Absolute(Seo.Image) %>" />
+        <% } %>
+        <% if (GoogleVerify != "") { %><meta name="google-site-verification" content="<%: GoogleVerify %>" /><% } %>
         <link href="<%= AHTech.Web.Asset.Url("/Content/site.css") %>" rel="stylesheet" />
         <link href="<%= AHTech.Web.Asset.Url("/Content/favicon.svg") %>" rel="icon" type="image/svg+xml" />
     </asp:PlaceHolder>

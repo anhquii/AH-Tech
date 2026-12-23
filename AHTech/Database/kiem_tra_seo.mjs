@@ -1,0 +1,73 @@
+// Kiểm tra phần dành cho Google và khung xem trước link. Chỉ đọc, không đổi dữ liệu, nên chạy được cả trên host.
+// Cách chạy: node kiem_tra_seo.mjs http://localhost:5080
+const BASE = (process.argv[2] ?? 'http://localhost:5080').replace(/\/$/, '');
+const SUFFIX = 'Bài tập lớn, hàng giả lập.';
+let failed = 0;
+const check = (name, ok, extra = '') => {
+  if (!ok) failed++;
+  console.log(ok ? 'ĐẠT  ' : 'HỎNG ', name, ok ? '' : extra);
+};
+
+const decode = (s) => s
+  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&#([0-9]+);/g, (_, n) => String.fromCodePoint(n))
+  .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+async function page(path) {
+  const r = await fetch(BASE + path);
+  const raw = await r.text();
+  // Đọc nội dung một thẻ meta theo name hoặc property
+  const meta = (name) => {
+    const tag = raw.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`));
+    return tag ? decode(tag[1]) : null;
+  };
+  return {
+    path, status: r.status, type: r.headers.get('content-type') ?? '', raw, meta,
+    title: decode(raw.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '').trim(),
+    canonical: decode(raw.match(/<link rel="canonical" href="([^"]*)"/)?.[1] ?? ''),
+    hidden: /noindex/.test(meta('robots') ?? ''),
+  };
+}
+const api = async (action, params = {}) =>
+  (await fetch(`${BASE}/Api/Catalog.ashx?` + new URLSearchParams({ action, ...params }))).json();
+const vnd = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.') + '₫';
+
+const all = await api('search');
+const p1 = await api('detail', { id: 1 });
+const trial = all.find((p) => p.sku === 'BP-THU-01');
+
+// --- Thẻ trong <head> ---
+const home = await page('/');
+const shop = await page('/Shop.aspx');
+const apple = await page('/Shop.aspx?category=1&brand=1');
+const product = await page('/Product.aspx?id=1&utm_source=zalo&fbclid=x');
+
+check('Tiêu đề trang chủ', home.title === 'AH Tech: điện thoại, laptop, bàn phím', home.title);
+check('Tiêu đề Cửa hàng', shop.title === 'Sản phẩm | AH! Tech', shop.title);
+check('Tiêu đề theo danh mục và hãng', apple.title === 'Điện thoại Apple | AH! Tech', apple.title);
+check('Tiêu đề là tên sản phẩm', product.title === `${p1.name} | AH! Tech`, product.title);
+
+check('/ và /Default.aspx có chung địa chỉ chính',
+  /^https?:\/\/[^/]+\/$/.test(home.canonical) && (await page('/Default.aspx')).canonical === home.canonical, home.canonical);
+check('Đuôi utm_source, fbclid không lọt vào địa chỉ chính', product.canonical.endsWith('/Product.aspx?id=1'), product.canonical);
+check('Đảo thứ tự bộ lọc vẫn ra một địa chỉ',
+  apple.canonical.endsWith('/Shop.aspx?category=1&brand=1') && (await page('/Shop.aspx?brand=1&category=1')).canonical === apple.canonical, apple.canonical);
+
+for (const p of [home, shop, apple, product]) {
+  check('Google được phép đưa lên: ' + p.path, !p.hidden && p.canonical !== '');
+  check('Mô tả ghi rõ hàng giả lập: ' + p.path, (p.meta('description') ?? '').endsWith(SUFFIX), p.meta('description'));
+  check('Khung xem trước khớp tiêu đề và mô tả: ' + p.path,
+    p.meta('og:title') === p.title && p.meta('og:description') === p.meta('description') && p.meta('og:url') === p.canonical);
+  check('Ảnh xem trước là địa chỉ đầy đủ: ' + p.path, /^https?:\/\//.test(p.meta('og:image') ?? ''), p.meta('og:image'));
+}
+check('Mô tả sản phẩm mở đầu bằng giá', (product.meta('description') ?? '').startsWith(`Giá ${vnd(p1.price)}. `), product.meta('description'));
+check('Ảnh xem trước là ảnh sản phẩm', (product.meta('og:image') ?? '').endsWith(p1.image));
+check('Có ảnh xem trước của trang chủ', (home.meta('og:image') ?? '').endsWith('/Content/img/og-home.jpg')
+  && (await fetch(BASE + '/Content/img/og-home.jpg')).status === 200);
+
+for (const path of ['/Login.aspx', '/Register.aspx', '/Assistant.aspx', '/Forbidden.aspx', '/Error.html', '/khong-co',
+  '/Product.aspx?id=99999', '/Shop.aspx?q=apple', '/Shop.aspx?category=99', `/Product.aspx?id=${trial?.id}`])
+  check('Google không đưa lên: ' + path, (await page(path)).hidden);
+
+console.log(failed ? `\nCó ${failed} mục HỎNG.` : '\nĐẠT hết.');
+process.exitCode = failed ? 1 : 0;

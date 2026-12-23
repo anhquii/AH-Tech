@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Configuration;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -11,6 +12,13 @@ namespace AHTech.Web
         protected CurrentUser User { get; private set; }
         protected int CartCount { get; private set; }
         protected string UserKind { get { return User == null ? "guest" : User.IsAdmin ? "admin" : "customer"; } }
+
+        /// <summary>Trang con gán trong Page_Load của nó, chạy trước Page_Load ở đây.</summary>
+        public Seo Seo { get; set; }
+        protected string PageTitle { get { return Seo.Title ?? Page.Title + " | AH! Tech"; } }
+        protected string GoogleVerify { get { return ConfigurationManager.AppSettings["GoogleVerify"] ?? ""; } }
+
+        public SiteMaster() { Seo = new Seo(); }
 
         protected void Page_Load(object sender, EventArgs e)
         {

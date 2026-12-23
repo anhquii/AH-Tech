@@ -129,6 +129,7 @@
     <Content Include="Content\img\bp-akk-02-1.webp" />
     <Content Include="Content\img\bp-asu-02-1.webp" />
     <Content Include="Content\img\no-image.svg" />
+    <Content Include="Content\img\og-home.jpg" />
     <Content Include="Content\img\thu-thanh-toan.svg" />
     <Content Include="Content\logo.html" />
     <Content Include="Content\auth-side.html" />
@@ -252,6 +253,7 @@
     <Compile Include="Code\MenuGuard.cs" />
     <Compile Include="Code\PageBases.cs" />
     <Compile Include="Code\PaymentSweeper.cs" />
+    <Compile Include="Code\Seo.cs" />
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
