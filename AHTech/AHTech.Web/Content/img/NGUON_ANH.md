@@ -39,3 +39,17 @@ Mỗi ảnh đã cắt vuông 1200 × 1200, nền trong suốt. Ngày 22/12/2026
 16 ảnh cuối bảng lấy theo các link ghi ở `docs/DANH_SACH_30_SAN_PHAM.md`, đưa vào web ngày 22/12/2026.
 
 `no-image.svg` là ảnh tự vẽ.
+
+## Ảnh cận cảnh ở trang chủ (`hero/`)
+
+Cắt ngày 23/12/2026 từ ảnh sản phẩm ở trên, cỡ 576 × 800. Là ảnh trang trí, ngừng bán sản phẩm thì ảnh vẫn còn.
+
+| File | Cắt từ |
+|---|---|
+| cam-xiaomi2.webp | dt-xia-02-1 |
+| canh-mac.webp | lt-apl-01-1 |
+| phim-xanh.webp | bp-key-03-1 |
+| hoa-laptop.webp | lt-len-03-1 |
+| cam-iphone.webp | dt-apl-01-1 |
+| neon-mac.webp | lt-apl-02-1 |
+| vong-laptop.webp | lt-len-02-1 |

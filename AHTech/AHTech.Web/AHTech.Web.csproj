@@ -86,6 +86,13 @@
     <Content Include="Api\Payment.ashx" />
     <Content Include="Cart.aspx" />
     <Content Include="Checkout.aspx" />
+    <Content Include="Content\img\hero\cam-xiaomi2.webp" />
+    <Content Include="Content\img\hero\canh-mac.webp" />
+    <Content Include="Content\img\hero\phim-xanh.webp" />
+    <Content Include="Content\img\hero\hoa-laptop.webp" />
+    <Content Include="Content\img\hero\cam-iphone.webp" />
+    <Content Include="Content\img\hero\neon-mac.webp" />
+    <Content Include="Content\img\hero\vong-laptop.webp" />
     <Content Include="Content\img\keyboard-1.svg" />
     <Content Include="Content\img\keyboard-2.svg" />
     <Content Include="Content\img\bp-akk-01-1.webp" />

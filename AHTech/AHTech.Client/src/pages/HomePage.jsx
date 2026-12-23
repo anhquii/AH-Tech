@@ -7,24 +7,20 @@ import useAddToCart from '../components/useAddToCart';
 const FEATURED = ['DT-APL-01', 'DT-SAM-01', 'LT-APL-01', 'BP-KEY-01'];
 const STAR = 'BP-KEY-01';
 
-const SLOTS = 9;    // số thẻ mỗi bên hành lang
-const SECONDS = 22; // một thẻ đi hết hành lang trong 22 giây
+// Chín thẻ của mỗi bên hành lang: ảnh cận cảnh trong Content/img/hero, xen hai thẻ chỉ có ánh sáng.
+const HALL = ['cam-xiaomi2', 'canh-mac', 'phim-xanh', 'light-a', 'hoa-laptop', 'cam-iphone', 'neon-mac', 'light-b', 'vong-laptop'];
+const SECONDS = 22; // một thẻ đi hết hành lang trong 22 giây, bằng số trong site.css
 
-/** Thẻ của hành lang: sản phẩm xen với hai thẻ trang trí. null là thẻ xanh, 'logo' là thẻ logo. */
-function railCards(products) {
-  const of = (category) => products.filter((p) => p.categoryId === category);
-  const [phones, laptops, keyboards] = [of(1), of(2), of(3)];
-  const list = [phones[0], keyboards[0], laptops[0], null, phones[2], 'logo', laptops[1], keyboards[1], phones[1]];
-  return list.map((p) => (p === undefined ? null : p));
-}
-
-function Rail({ cards, side }) {
-  return cards.slice(0, SLOTS).map((p, i) => (
-    <div key={side + i} className={`rail-card ${side} look${i % 4}${p ? '' : ' blank'}${p === 'logo' ? ' logo-card' : ''}`} style={{ animationDelay: `${(-SECONDS / SLOTS) * i}s` }}>
-      {p === 'logo' && <div dangerouslySetInnerHTML={{ __html: document.querySelector('.site-header .logo').innerHTML }} />}
-      {p?.id && <><img src={p.image} alt="" /><b>{p.name}</b><span>{money(p.price)}</span></>}
-    </div>
-  ));
+/** Một dãy thẻ. --d là độ trễ, làm các thẻ cách đều nhau và lớp phủ tối chạy cùng nhịp với thẻ. */
+function Rail({ side }) {
+  return HALL.map((name, i) => {
+    const light = name.startsWith('light');
+    return (
+      <div key={name} className={`rail-card ${side}${light ? ' ' + name : ''}`} style={{ '--d': `${(-SECONDS / HALL.length) * i}s` }}>
+        {!light && <img src={`/Content/img/hero/${name}.webp`} alt="" />}
+      </div>
+    );
+  });
 }
 
 /** Dải đen giới thiệu một sản phẩm, chữ và thông số lấy từ CSDL. */
@@ -54,7 +50,6 @@ export default function HomePage() {
   const { data, error, reload } = useLoad(() => get('Catalog', 'search'), []);
   const toast = useToast();
   const addToCart = useAddToCart(toast);
-  const cards = railCards(data ?? []);
   const featured = FEATURED.map((sku) => data?.find((p) => p.sku === sku)).filter(Boolean);
   const star = data?.find((p) => p.sku === STAR);
 
@@ -62,14 +57,15 @@ export default function HomePage() {
     <>
       <section className="hall">
         <div className="hall-stage" aria-hidden="true">
-          <div><Rail cards={cards} side="right" /><Rail cards={cards} side="left" /></div>
+          <div><Rail side="right" /><Rail side="left" /></div>
         </div>
+        <div className="hall-shade" />
         <div className="hall-text">
           <h1>Điện thoại, laptop, bàn phím.<br /><em>Ngay trước mắt.</em></h1>
           <div>
             <p>Máy chính hãng của Apple, Samsung, ASUS, Keychron và nhiều hãng khác. Cửa hàng giả lập, không giao hàng thật.</p>
             <a href="/Shop.aspx" className="btn primary">Xem cửa hàng</a>
-            <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event('open-chat'))}><i className="dot" />Hỏi trợ lý</button>
+            <button type="button" className="btn glass" onClick={() => window.dispatchEvent(new Event('open-chat'))}>Hỏi trợ lý</button>
           </div>
         </div>
       </section>
