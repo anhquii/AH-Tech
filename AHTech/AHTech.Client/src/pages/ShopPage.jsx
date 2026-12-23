@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { get, money, queryParam, useLoad } from '../lib';
+import { get, money, pageData, queryParam, useLoad } from '../lib';
 import { Empty, Icon, LoadState, useToast } from '../components/ui';
 import ProductCard from '../components/ProductCard';
 import useAddToCart from '../components/useAddToCart';
@@ -39,6 +39,7 @@ export default function ShopPage() {
   const [brands, setBrands] = useState(() => (queryParam('brand') ? [Number(queryParam('brand'))] : []));
   const [price, setPrice] = useState([0, MAX]);
   const [priceSearch, setPriceSearch] = useState(price);
+  const [start] = useState(pageData);
   const toast = useToast();
   const addToCart = useAddToCart(toast);
 
@@ -53,7 +54,7 @@ export default function ShopPage() {
     return () => clearTimeout(timer);
   }, [price]);
 
-  const options = useLoad(() => get('Catalog', 'options'), []);
+  const options = useLoad(() => get('Catalog', 'options'), [], start.options);
   // Đổi bất kỳ bộ lọc nào thì React tự tải lại danh sách
   const products = useLoad(
     () => get('Catalog', 'search', {
@@ -62,6 +63,7 @@ export default function ShopPage() {
       max: priceSearch[1] < MAX ? priceSearch[1] * 1e6 : '',
     }),
     [search, category, brands, priceSearch],
+    start.products,
   );
 
   const toggleBrand = (id) =>

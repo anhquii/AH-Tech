@@ -7,12 +7,17 @@ namespace AHTech.Web
 {
     public partial class ShopPage : System.Web.UI.Page
     {
+        protected ProductGrid grid;
         protected List<ProductCardDto> Products { get; private set; }
+        protected List<OptionDto> Brands { get; private set; }
+        protected List<OptionDto> Categories { get; private set; }
+        protected string Heading { get; private set; }
 
         protected void Page_Load(object sender, EventArgs e)
         {
             // Đọc bộ lọc trên địa chỉ giống hệt React, để hai bên ra cùng một danh sách
-            var keyword = Request.QueryString["q"];
+            // Unvalidated: từ khóa có dấu < thì vẫn tìm bình thường, không báo lỗi. Chữ này không được in ra trang.
+            var keyword = Request.Unvalidated.QueryString["q"];
             int category, brand;
             int.TryParse(Request.QueryString["category"], out category);
             var hasBrand = int.TryParse(Request.QueryString["brand"], out brand);
@@ -25,10 +30,14 @@ namespace AHTech.Web
                     CategoryId = category > 0 ? category : (int?)null,
                     BrandIds = hasBrand ? new List<int> { brand } : new List<int>()
                 });
-                var categoryName = NameOf(services.Catalog.GetCategories(), category);
-                var brandName = NameOf(services.Catalog.GetBrands(), brand);
-                Introduce(keyword, category, hasBrand ? brand : 0, (categoryName + " " + brandName).Trim());
+                Categories = services.Catalog.GetCategories();
+                Brands = services.Catalog.GetBrands();
             }
+
+            grid.Products = Products;
+            var categoryName = NameOf(Categories, category);
+            Heading = categoryName ?? "Sản phẩm";
+            Introduce(keyword, category, brand, (categoryName + " " + NameOf(Brands, brand)).Trim());
         }
 
         private static string NameOf(List<OptionDto> options, int id)

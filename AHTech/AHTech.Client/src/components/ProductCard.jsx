@@ -6,7 +6,7 @@ export default function ProductCard({ product, onAdd }) {
   return (
     <article className={soldOut ? 'card sold-out' : 'card'}>
       <a href={`/Product.aspx?id=${product.id}`} className="thumb">
-        <img src={product.image} alt="" loading="lazy" />
+        <img src={product.image} alt={product.name} loading="lazy" />
         {soldOut && <span className="badge">Hết hàng</span>}
       </a>
       <span className="brand">{product.brand}</span>

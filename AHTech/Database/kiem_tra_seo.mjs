@@ -79,5 +79,20 @@ check('Trang Sản phẩm có sẵn đủ thông số', p1.specs.length > 0 && p
 check('Trang Sản phẩm không còn chữ Đang tải', !product.body.includes('Đang tải'));
 check('Dữ liệu gửi cho React đúng món', product.data.product?.name === p1.name);
 
+// Cửa hàng: danh sách server in phải trùng danh sách React sẽ xin từ API
+const linksOf = (p) => [...new Set([...p.body.matchAll(/\/Product\.aspx\?id=(\d+)/g)].map((m) => Number(m[1])))];
+for (const [query, filter] of [['', {}], ['?category=1&brand=1', { category: 1, brands: 1 }], ['?category=abc', { category: 'abc' }],
+  ['?brand=abc', { brands: 'NaN' }], ['?brand=0', { brands: 0 }], ['?q=apple', { q: 'apple' }]]) {
+  const p = await page('/Shop.aspx' + query);
+  const want = (await api('search', filter)).map((x) => x.id);
+  check('Cửa hàng in đúng danh sách: ' + (query || 'không lọc'),
+    p.status === 200 && linksOf(p).join() === want.join() && p.data.products?.map((x) => x.id).join() === want.join(), linksOf(p).join());
+}
+const phones = await page('/Shop.aspx?category=1');
+check('Cửa hàng có sẵn tiêu đề, tên và giá', phones.body.includes('<h1>Điện thoại</h1>')
+  && all.filter((p) => p.categoryId === 1).every((p) => phones.body.includes(p.name) && phones.body.includes(vnd(p.price))));
+const attack = await page('/Shop.aspx?q=' + encodeURIComponent('</script><script>alert(1)</script>"'));
+check('Từ khóa có mã lạ không chạy được', attack.status === 200 && !attack.raw.includes('<script>alert(1)'));
+
 console.log(failed ? `\nCó ${failed} mục HỎNG.` : '\nĐẠT hết.');
 process.exitCode = failed ? 1 : 0;

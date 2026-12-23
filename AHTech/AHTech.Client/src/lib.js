@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 // ---------- Gọi server ----------
 
@@ -74,12 +74,18 @@ export function pageData() {
 
 // ---------- Hook: tải dữ liệu kèm trạng thái đang tải và lỗi ----------
 
-export function useLoad(load, deps) {
-  const [data, setData] = useState(null);
+/** initial là dữ liệu server gửi kèm trang. Có nó thì bỏ lần tải đầu, đổi deps mới gọi server. */
+export function useLoad(load, deps, initial = null) {
+  const [data, setData] = useState(initial);
+  const ready = useRef(initial !== null);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
+    if (ready.current) {
+      ready.current = false;
+      return;
+    }
     let ignore = false; // Bỏ kết quả cũ nếu người dùng đã đổi bộ lọc
     load()
       .then((result) => {
