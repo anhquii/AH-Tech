@@ -68,7 +68,6 @@ export default function HomePage() {
         <div className="hall-text">
           <h1>AH Tech<br /><em>Công nghệ dành cho bạn</em></h1>
           <div>
-            <p>Máy chính hãng của Apple, Samsung, ASUS, Keychron và nhiều hãng khác. Cửa hàng giả lập, không giao hàng thật.</p>
             <a href="/Shop.aspx" className="btn primary">Xem cửa hàng</a>
             <button type="button" className="btn glass" onClick={() => window.dispatchEvent(new Event('open-chat'))}>Hỏi trợ lý</button>
           </div>
