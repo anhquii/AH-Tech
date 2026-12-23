@@ -13,13 +13,13 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 /**
  * Dải sản phẩm cong chạy từ phải sang trái. Món ở giữa có tên, giá và nút mua bên dưới.
  * Cả dải chỉ có một biến vị trí: pos = 2.5 là đang ở giữa món số 2 và món số 3.
- * Vị trí đổi 60 lần mỗi giây nên để trong ref và ghi thẳng vào style, không qua state.
+ * Vị trí đổi ở mỗi khung hình nên để trong ref và ghi thẳng vào style, không qua state.
  */
 export default function ProductReel({ products, onAdd }) {
   const root = useRef(null);
   const info = useRef(null);
   const tiles = useRef([]); // các khung trên trang
-  const move = useRef({ pos: 0, target: null, speed: 1, held: false }).current;
+  const move = useRef({ pos: 0, target: null, speed: calm.matches ? 0 : 1, held: false }).current;
   const [size, setSize] = useState(null);
   const [center, setCenter] = useState(0);
   const total = products.length;
@@ -105,7 +105,7 @@ export default function ProductReel({ products, onAdd }) {
     };
 
     draw();
-    // Cuộn qua khỏi dải thì ngừng tính cho đỡ tốn máy
+    // Cuộn qua khỏi dải thì ngừng vẽ cho đỡ tốn máy
     const seen = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
       last = 0;
@@ -160,7 +160,7 @@ export default function ProductReel({ products, onAdd }) {
   );
 }
 
-/** Đặt một miếng lên mặt trụ: lùi ra trục, xoay quanh trục, rồi tiến lại mặt trụ. */
+/** Đặt một miếng lên mặt trụ: tiến về phía người xem tới trục, xoay quanh trục, rồi lùi lại mặt trụ. */
 const turn = (radius, angle) => `translateZ(${radius}px) rotateY(${angle}deg) translateZ(${-radius}px)`;
 
 /** Lát thứ i của một khung: khe hẹp nhìn vào đúng phần ảnh của nó, xoay theo độ cong. */
