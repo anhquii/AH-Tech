@@ -311,8 +311,27 @@ input[type=radio], input[type=checkbox] { accent-color: var(--accent); width: 20
 .hall .glass { background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
 .hall .glass:hover { background: rgba(255, 255, 255, .18); }
 .hall .btn:focus-visible { box-shadow: 0 0 0 3px var(--accent-dark); }
-.featured { padding: 96px 0; background: var(--fill); }
-.featured h2 { font-size: 40px; letter-spacing: -.035em; }
+/* Sản phẩm nổi bật: dải khung cong, tính trong components/reel.js. Chỉ lát ảnh và cụm giá nhận chuột, chỗ trống thì không */
+.featured { position: relative; overflow: hidden; padding: 52px 0 64px; background: var(--fill); }
+.featured:has(.reel) { height: 660px; padding-bottom: 0; }
+.featured h2, .featured > a { position: relative; z-index: 1; display: block; width: max-content; margin: 0 auto; }
+.featured h2 { margin-bottom: 8px; font-size: 40px; letter-spacing: -.035em; }
+.featured .wait, .featured .load-error { margin-top: 36px; }
+.reel { position: absolute; inset: 0; pointer-events: none; }
+.reel-band { position: absolute; inset: 0; perspective-origin: 50% 47%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.reel-tile { position: absolute; left: 50%; top: 47%; transform-style: preserve-3d; }
+.reel-slice { position: absolute; top: 0; height: 100%; overflow: hidden; border: solid var(--hair); border-width: 1px 0; background: #FFF; pointer-events: auto; cursor: pointer; }
+.reel-slice:first-child { border-left-width: 1px; border-radius: 16px 0 0 16px; }
+.reel-slice:last-child { border-right-width: 1px; border-radius: 0 16px 16px 0; }
+.reel-slice img { position: absolute; top: 1%; height: 98%; max-width: none; object-fit: contain; }
+.reel-info { position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); text-align: center; pointer-events: auto; }
+.reel-text { margin-bottom: 16px; white-space: nowrap; animation: reelIn .25s ease; }
+.reel-text h3 { margin: 0 0 6px; font-size: 21px; }
+.reel-text .price { margin-right: 14px; font-size: 17px; }
+.reel-buttons { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.reel-buttons .round { background: var(--hair); }
+.reel-buttons .round:hover { background: var(--soft); }
+@keyframes reelIn { from { opacity: 0; } }
 .featured .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .featured .thumb { background: #FFF; }
 .spot { padding: 40px 0; background: #0A0A0B; color: var(--on-bar); }

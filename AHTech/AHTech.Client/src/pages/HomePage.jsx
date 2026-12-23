@@ -1,10 +1,11 @@
+import { useMemo } from 'react';
 import { get, money, useLoad } from '../lib';
 import { LoadState, useToast } from '../components/ui';
-import ProductCard from '../components/ProductCard';
+import ProductReel from '../components/ProductReel';
 import useAddToCart from '../components/useAddToCart';
 
 // Sản phẩm giới thiệu ở trang chủ, chọn theo mã SKU. Món nào ngừng bán thì tự biến mất.
-const FEATURED = ['DT-APL-01', 'DT-SAM-01', 'LT-APL-01', 'BP-KEY-01'];
+const FEATURED = ['DT-APL-01', 'LT-APL-01', 'BP-KEY-01', 'DT-SAM-01', 'LT-ASU-01', 'BP-AKK-01', 'DT-SAM-03', 'LT-APL-02'];
 const STAR = 'BP-KEY-01';
 
 // Chín thẻ của mỗi bên hành lang: ảnh cận cảnh trong Content/img/hero, tên theo SKU. Camera xen bàn phím, laptop.
@@ -52,7 +53,7 @@ export default function HomePage() {
   const { data, error, reload } = useLoad(() => get('Catalog', 'search'), []);
   const toast = useToast();
   const addToCart = useAddToCart(toast);
-  const featured = FEATURED.map((sku) => data?.find((p) => p.sku === sku)).filter(Boolean);
+  const featured = useMemo(() => FEATURED.map((sku) => data?.find((p) => p.sku === sku)).filter(Boolean), [data]);
   const star = data?.find((p) => p.sku === STAR);
 
   return (
@@ -73,14 +74,10 @@ export default function HomePage() {
       </section>
 
       <section className="featured">
-        <div className="wrap">
-          <div className="head">
-            <h2>Sản phẩm nổi bật.</h2>
-            <a href="/Shop.aspx">Xem tất cả sản phẩm</a>
-          </div>
-          <LoadState data={data} error={error} reload={reload} cards={4} />
-          {data && <div className="grid">{featured.map((p) => <ProductCard key={p.id} product={p} onAdd={addToCart} />)}</div>}
-        </div>
+        <h2>Sản phẩm nổi bật.</h2>
+        <a href="/Shop.aspx">Xem tất cả sản phẩm</a>
+        <div className="wrap"><LoadState data={data} error={error} reload={reload} cards={4} /></div>
+        {featured.length > 0 && <ProductReel products={featured} onAdd={addToCart} />}
       </section>
 
       {star && <Spotlight id={star.id} />}
