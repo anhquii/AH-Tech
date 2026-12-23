@@ -21,6 +21,9 @@ export function measure(width) {
   return { w: h * ASPECT, h, radius, camera: radius * CAM, unit, pitch, limit, count: Math.ceil((2 * limit) / pitch) + 1 };
 }
 
+/** Lát thứ i lệch bao nhiêu độ so với giữa khung. unit lấy từ measure. */
+export const sliceAngle = (i, unit) => (ASPECT / 2 - ((i + 0.5) * ASPECT) / SLICES) * unit;
+
 /**
  * Khung nào đang chứa món nào, khi dải đã trôi được pos món.
  * k là số thứ tự trên dải vô tận. Khung được dùng lại: trôi khỏi đầu này thì nhận món mới ở đầu kia.

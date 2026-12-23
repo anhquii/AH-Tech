@@ -318,8 +318,8 @@ input[type=radio], input[type=checkbox] { accent-color: var(--accent); width: 20
 .featured h2 { margin-bottom: 8px; font-size: 40px; letter-spacing: -.035em; }
 .featured .wait, .featured .load-error { margin-top: 36px; }
 .reel { position: absolute; inset: 0; pointer-events: none; }
-.reel-band { position: absolute; inset: 0; perspective-origin: 50% 47%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.reel-tile { position: absolute; left: 50%; top: 47%; transform-style: preserve-3d; }
+.reel-band { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.reel-tile { position: absolute; left: 50%; top: 47%; }
 .reel-slice { position: absolute; top: 0; height: 100%; overflow: hidden; border: solid var(--hair); border-width: 1px 0; background: #FFF; pointer-events: auto; cursor: pointer; }
 .reel-slice:first-child { border-left-width: 1px; border-radius: 16px 0 0 16px; }
 .reel-slice:last-child { border-right-width: 1px; border-radius: 0 16px 16px 0; }

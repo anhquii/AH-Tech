@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { money } from '../lib';
-import { ASPECT, measure, mod, place, SLICES } from './reel';
+import { measure, mod, place, sliceAngle, SLICES } from './reel';
 import { Icon } from './ui';
 
 const SECONDS = 5; // mỗi món đi qua giữa trong 5 giây
@@ -73,8 +73,11 @@ export default function ProductReel({ products, onAdd }) {
       for (const { slot, k, item } of place(move.pos, size.count, total)) {
         const tile = tiles.current[slot];
         const angle = (move.pos - k) * size.pitch;
-        tile.style.visibility = Math.abs(angle) > size.limit ? 'hidden' : '';
-        tile.style.transform = turn(size.radius, angle);
+        const hidden = Math.abs(angle) > size.limit;
+        tile.style.visibility = hidden ? 'hidden' : '';
+        // Xoay thẳng từng lát. Nếu xoay cả khung rồi xoay lát bên trong, trình duyệt phải tự xếp lớp 3D
+        // và thỉnh thoảng vẽ thiếu một dải, thành vệt trắng chớp.
+        if (!hidden) [...tile.children].forEach((slice, i) => { slice.style.transform = turn(size.radius, angle + sliceAngle(i, size.unit)); });
         tile.dataset.k = k;
         const { image } = products[item];
         if (tile.dataset.image !== image) {
@@ -131,7 +134,7 @@ export default function ProductReel({ products, onAdd }) {
   const band = useMemo(() => size && Array.from({ length: size.count }, (_, slot) => (
     <div
       key={slot} className="reel-tile" onClick={(e) => pick(e)} ref={(el) => { tiles.current[slot] = el; }}
-      style={{ width: size.w, height: size.h, marginLeft: -size.w / 2, marginTop: -size.h / 2 }}
+      style={{ width: size.w, height: size.h, marginLeft: -size.w / 2, marginTop: -size.h / 2, perspective: size.camera }}
     >
       {Array.from({ length: SLICES }, (_, i) => <Slice key={i} i={i} size={size} />)}
     </div>
@@ -140,7 +143,7 @@ export default function ProductReel({ products, onAdd }) {
   const soldOut = product.available <= 0;
   return (
     <div className="reel" ref={root}>
-      <div className="reel-band" aria-hidden="true" style={{ perspective: size?.camera }}>{band}</div>
+      <div className="reel-band" aria-hidden="true">{band}</div>
       <div className="reel-info" ref={info}>
         <div key={product.id} className="reel-text">
           <h3>{product.name}</h3>
@@ -163,15 +166,14 @@ export default function ProductReel({ products, onAdd }) {
 /** Đặt một miếng lên mặt trụ: tiến về phía người xem tới trục, xoay quanh trục, rồi lùi lại mặt trụ. */
 const turn = (radius, angle) => `translateZ(${radius}px) rotateY(${angle}deg) translateZ(${-radius}px)`;
 
-/** Lát thứ i của một khung: khe hẹp nhìn vào đúng phần ảnh của nó, xoay theo độ cong. */
+/** Lát thứ i của một khung: khe hẹp nhìn vào đúng phần ảnh của nó. Góc xoay ghi ở draw(). */
 function Slice({ i, size }) {
   const width = size.w / SLICES;
-  const angle = (ASPECT / 2 - ((i + 0.5) * ASPECT) / SLICES) * size.unit;
   return (
     <div
       className="reel-slice"
       // Rộng thêm 1px để hai lát cạnh nhau chồng lên nhau, không hở khe
-      style={{ left: (size.w - width) / 2, width: width + (i < SLICES - 1 ? 1 : 0), transform: turn(size.radius, angle) }}
+      style={{ left: (size.w - width) / 2, width: width + (i < SLICES - 1 ? 1 : 0) }}
     >
       <img alt="" draggable={false} style={{ left: -i * width, width: size.w }} />
     </div>

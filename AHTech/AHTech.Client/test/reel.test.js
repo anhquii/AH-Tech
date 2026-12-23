@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { measure, mod, place } from '../src/components/reel.js';
+import { ASPECT, measure, mod, place, sliceAngle, SLICES } from '../src/components/reel.js';
 
 test('mod không ra số âm', () => assert.equal(mod(-1, 8), 7));
 
@@ -29,4 +29,10 @@ test('còn 1 hoặc 2 món thì lặp lại, không có ô trống', () => {
     assert.equal(new Set(tiles.map((t) => t.slot)).size, 6);
     assert.ok(tiles.every((t) => t.item >= 0 && t.item < total));
   }
+});
+
+test('lát cong đều, đối xứng hai bên', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} khác ${b}`);
+  near(sliceAngle(0, 20), -sliceAngle(SLICES - 1, 20));
+  for (let i = 1; i < SLICES; i++) near(sliceAngle(i - 1, 20) - sliceAngle(i, 20), (ASPECT * 20) / SLICES);
 });
