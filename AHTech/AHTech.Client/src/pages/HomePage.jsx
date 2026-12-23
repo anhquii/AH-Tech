@@ -1,13 +1,9 @@
-import { useMemo } from 'react';
-import { get, money, useLoad } from '../lib';
-import { LoadState, useToast } from '../components/ui';
+import { useState } from 'react';
+import { money, pageData } from '../lib';
+import { useToast } from '../components/ui';
 import ProductReel from '../components/ProductReel';
 import useAddToCart from '../components/useAddToCart';
 import useSnapScroll from '../components/useSnapScroll';
-
-// Sản phẩm giới thiệu ở trang chủ, chọn theo mã SKU. Món nào ngừng bán thì tự biến mất.
-const FEATURED = ['DT-APL-01', 'LT-APL-01', 'BP-KEY-01', 'DT-SAM-01', 'LT-ASU-01', 'BP-AKK-01', 'DT-SAM-03', 'LT-APL-02'];
-const STAR = 'BP-KEY-01';
 
 // Chín thẻ của mỗi bên hành lang: ảnh cận cảnh trong Content/img/hero, tên theo SKU. Camera xen bàn phím, laptop.
 const HALL = ['dt-apl-01-2', 'bp-key-01', 'dt-xia-02', 'lt-asu-01', 'dt-sam-01', 'bp-key-02', 'dt-xia-01', 'bp-akk-01', 'lt-apl-01'];
@@ -28,9 +24,7 @@ function Rail({ side }) {
 }
 
 /** Dải đen giới thiệu một sản phẩm, chữ và thông số lấy từ CSDL. */
-function Spotlight({ id }) {
-  const { data: p } = useLoad(() => get('Catalog', 'detail', { id }), [id]);
-  if (!p) return null;
+function Spotlight({ product: p }) {
   return (
     <section className="spot">
       <div className="wrap">
@@ -51,11 +45,10 @@ function Spotlight({ id }) {
 }
 
 export default function HomePage() {
-  const { data, error, reload } = useLoad(() => get('Catalog', 'search'), []);
+  // Món nổi bật và món giới thiệu do server chọn, danh sách mã nằm ở Default.aspx.cs
+  const [{ featured, star }] = useState(pageData);
   const toast = useToast();
   const addToCart = useAddToCart(toast);
-  const featured = useMemo(() => FEATURED.map((sku) => data?.find((p) => p.sku === sku)).filter(Boolean), [data]);
-  const star = data?.find((p) => p.sku === STAR);
   useSnapScroll('.hall, .featured, .spot');
 
   return (
@@ -77,11 +70,10 @@ export default function HomePage() {
       <section className="featured">
         <h2>Sản phẩm nổi bật.</h2>
         <a href="/Shop.aspx">Xem tất cả sản phẩm</a>
-        <div className="wrap"><LoadState data={data} error={error} reload={reload} cards={4} /></div>
         {featured.length > 0 && <ProductReel products={featured} onAdd={addToCart} />}
       </section>
 
-      {star && <Spotlight id={star.id} />}
+      {star && <Spotlight product={star} />}
       {toast.view}
     </>
   );

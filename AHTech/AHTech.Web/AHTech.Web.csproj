@@ -255,6 +255,7 @@
     <Compile Include="Code\PageBases.cs" />
     <Compile Include="Code\PaymentSweeper.cs" />
     <Compile Include="Code\Seo.cs" />
+    <Compile Include="Code\SeoFiles.cs" />
     <Compile Include="Controls\ProductGrid.ascx.cs">
       <DependentUpon>ProductGrid.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

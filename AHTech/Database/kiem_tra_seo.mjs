@@ -94,5 +94,27 @@ check('Cửa hàng có sẵn tiêu đề, tên và giá', phones.body.includes('
 const attack = await page('/Shop.aspx?q=' + encodeURIComponent('</script><script>alert(1)</script>"'));
 check('Từ khóa có mã lạ không chạy được', attack.status === 200 && !attack.raw.includes('<script>alert(1)'));
 
+const star = all.find((p) => p.sku === 'BP-KEY-01');
+check('Trang chủ có đúng một tiêu đề lớn', home.body.match(/<h1/g)?.length === 1 && home.body.includes('Công nghệ dành cho bạn'));
+check('Trang chủ có sẵn 8 món nổi bật', linksOf(home).length === 8 && home.data.featured?.length === 8, linksOf(home).join());
+check('Trang chủ có sẵn món giới thiệu', home.body.includes(`<h2>${star.name}</h2>`) && home.body.includes(vnd(star.price)) && home.data.star?.id === star.id);
+
+// --- File cho Google ---
+const robots = await page('/robots.txt');
+check('robots.txt', robots.status === 200 && robots.type.includes('text/plain') && /^Disallow: \/Admin\/$/m.test(robots.raw)
+  && /^Sitemap: https?:\/\/\S+\/sitemap\.xml$/m.test(robots.raw) && !robots.raw.includes('/Api'), robots.raw.slice(0, 200));
+const map = await page('/sitemap.xml');
+const locs = [...map.raw.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => decode(m[1]));
+const paths = locs.map((l) => l.replace(/^https?:\/\/[^/]+/, ''));
+check('sitemap.xml là XML, địa chỉ đầy đủ, không trùng', map.status === 200 && map.type.includes('xml') && locs.length > 0
+  && locs.every((l) => /^https?:\/\//.test(l)) && new Set(locs).size === locs.length);
+check('sitemap có đủ món đang bán, trừ món thử thanh toán',
+  paths.filter((p) => p.startsWith('/Product.aspx?id=')).sort().join() === all.filter((p) => p !== trial).map((p) => '/Product.aspx?id=' + p.id).sort().join());
+check('sitemap có trang chủ, Cửa hàng và menu', ['/', '/Shop.aspx', '/Shop.aspx?category=1&brand=1'].every((p) => paths.includes(p)));
+check('sitemap không có trang riêng tư', !paths.some((p) => /Login|Register|Admin|Cart|Orders|Checkout/.test(p)));
+const pages = await Promise.all(paths.map(page));
+const wrong = pages.filter((p, i) => p.status !== 200 || p.hidden || p.canonical !== locs[i]).map((p) => p.path);
+check('Mọi trang trong sitemap đều mở được và đúng địa chỉ chính', pages.length > 0 && wrong.length === 0, wrong.join(' '));
+
 console.log(failed ? `\nCó ${failed} mục HỎNG.` : '\nĐẠT hết.');
 process.exitCode = failed ? 1 : 0;

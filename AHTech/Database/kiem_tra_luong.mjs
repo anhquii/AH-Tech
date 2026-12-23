@@ -317,6 +317,9 @@ await admin.post('AdminProducts', 'active', { id: logi.id, active: false });
 cart = (await minh.get('Cart', 'get')).data;
 check('Ngừng bán vẫn nằm trong giỏ nhưng có nhãn', cart.lines.find((l) => l.product.id === logi.id).problem === 'Ngừng bán');
 check('Ngừng bán không hiện ở cửa hàng', !(await find('BP-LOG-01')));
+const sitemap = async () => (await guest.raw('/sitemap.xml')).text();
+check('Ngừng bán: trang báo 404 và biến khỏi sitemap', (await guest.raw('/Product.aspx?id=' + logi.id)).status === 404
+  && (await sitemap()).includes(`id=${akko.id}<`) && !(await sitemap()).includes(`id=${logi.id}<`));
 await admin.post('AdminProducts', 'active', { id: logi.id, active: true });
 const fromCart = await minh.post('Orders', 'place', { ...order(akko, 2), buyNowProductId: 0, buyNowQuantity: 0 });
 check('Đặt từ giỏ', fromCart.status === 200, JSON.stringify(fromCart));
@@ -414,6 +417,7 @@ check('Khách lạ thấy lại Laptop', (await html(guest, '/')).includes('/Sho
 
 const forbid = async (c, p) => (await c.raw(p)).headers.get('location')?.includes('Forbidden') === true;
 await setCell(admin, 2, 2, false);
+check('Tắt Laptop: sitemap bỏ mục Laptop', (await sitemap()).includes('category=1') && !(await sitemap()).includes('category=2'));
 check('Khách lạ mở thẳng Laptop bị chặn', await forbid(guest, '/Shop.aspx?category=2'));
 check('Địa chỉ khác hoa thường vẫn bị chặn', await forbid(guest, '/shop.aspx?category=2'));
 check('Hãng con của Laptop cũng bị chặn', await forbid(guest, '/Shop.aspx?category=2&brand=5'));
@@ -422,6 +426,7 @@ check('Đổi thứ tự tham số vẫn bị chặn', await forbid(guest, '/Sho
 check('Trang tất cả sản phẩm vẫn mở', (await guest.raw('/Shop.aspx')).status === 200);
 check('Khách hàng vẫn mở được Laptop', (await minh.raw('/Shop.aspx?category=2')).status === 200);
 await setCell(admin, 2, 2, true);
+check('Bật lại thì sitemap có Laptop', (await sitemap()).includes('category=2'));
 check('Bật lại thì khách lạ mở được Laptop', (await guest.raw('/Shop.aspx?category=2')).status === 200);
 
 await setCell(admin, 17, 1, false);
