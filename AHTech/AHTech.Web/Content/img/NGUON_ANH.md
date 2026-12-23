@@ -5,7 +5,7 @@ Mỗi ảnh đã cắt vuông 1200 × 1200, nền trong suốt. Ngày 22/12/2026
 
 | File | Sản phẩm | Nguồn | Ảnh gốc |
 |---|---|---|---|
-| dt-apl-01-1.webp | iPhone 18 Pro Max | apple.com (cửa hàng), lấy ngày 23/12/2026 | Đỏ Burgundy |
+| dt-apl-01-2.webp | iPhone 18 Pro Max | apple.com (cửa hàng), lấy ngày 23/12/2026 | Đỏ Burgundy |
 | dt-apl-02-1.webp | iPhone 15 | apple.com (cửa hàng) | Xanh dương |
 | dt-sam-01-1.webp | Galaxy S25 Ultra | samsung.com/vn | Titan xám, có S Pen |
 | dt-sam-02-1.webp | Galaxy A56 5G | samsung.com/vn | Xám nhạt |
@@ -42,4 +42,4 @@ Mỗi ảnh đã cắt vuông 1200 × 1200, nền trong suốt. Ngày 22/12/2026
 
 ## Ảnh cận cảnh ở trang chủ (`hero/`)
 
-Chín ảnh, cắt ngày 23/12/2026 từ ảnh sản phẩm cùng mã ở trên, cỡ 576 × 800, đặt trên nền xanh đen. Ví dụ `hero/dt-apl-01.webp` cắt từ `dt-apl-01-1`. Là ảnh trang trí, ngừng bán sản phẩm thì ảnh vẫn còn.
+Chín ảnh, cắt ngày 23/12/2026 từ ảnh sản phẩm cùng mã ở trên, cỡ 576 × 800, đặt trên nền xanh đen. Ví dụ `hero/bp-key-01.webp` cắt từ `bp-key-01-1`. Thay ảnh khác cho cùng một mã thì tăng số cuối (`-2`, `-3`), đừng ghi đè tên cũ, vì trình duyệt của khách còn giữ ảnh cũ. Là ảnh trang trí, ngừng bán sản phẩm thì ảnh vẫn còn.

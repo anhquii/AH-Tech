@@ -9,7 +9,7 @@ INSERT Users(FullName,Email,Phone,PasswordHash,Role,ReceiverName,ReceiverPhone,R
 (N'Khách Minh','minh@ahtech.test','0900000002','100000.uXkLlRWycxNavcRiwSo66w==.nlfo/J7jKS5MlUGw0HIXpyTjMVM90VyU3FevTzh3/oE=',0,N'Khách Minh','0900000002',N'12 Đường Mẫu, Quận 1, TP. HCM'),
 (N'Khách Lan','lan@ahtech.test','0900000003','100000.z7EHhYc69cYwYcn+1zJ5og==.Ns3blfh18my57QNBA731ib6DkiuaBv2lhzdhaY3hzoI=',0,N'Khách Lan','0900000003',N'34 Đường Mẫu, Quận 3, TP. HCM');
 INSERT Products(Sku,Name,CategoryId,BrandId,Price,Description,IsActive,Stock) VALUES ('DT-APL-01',N'iPhone 18 Pro Max 2TB',1,(SELECT Id FROM Brands WHERE Name=N'Apple'),80990000,N'Bản bộ nhớ cao nhất, màu đỏ Burgundy, ba camera 48MP, khung nhôm nguyên khối.',1,12);
-INSERT ProductImages(ProductId,Url,SortOrder) VALUES (1,'/Content/img/dt-apl-01-1.webp',0);
+INSERT ProductImages(ProductId,Url,SortOrder) VALUES (1,'/Content/img/dt-apl-01-2.webp',0);
 INSERT ProductSpecs(ProductId,Name,Value,SortOrder) VALUES (1,N'Màn hình',N'6.9 inch OLED 120Hz',0),(1,N'Chip',N'A20 Pro',1),(1,N'Bộ nhớ',N'2TB',2),(1,N'Màu',N'Đỏ Burgundy',3);
 INSERT Products(Sku,Name,CategoryId,BrandId,Price,Description,IsActive,Stock) VALUES ('DT-APL-02',N'iPhone 15 128GB',1,(SELECT Id FROM Brands WHERE Name=N'Apple'),18490000,N'Điện thoại gọn nhẹ, cổng USB-C.',1,14);
 INSERT ProductImages(ProductId,Url,SortOrder) VALUES (2,'/Content/img/dt-apl-02-1.webp',0);

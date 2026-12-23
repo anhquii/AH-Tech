@@ -8,7 +8,7 @@ const FEATURED = ['DT-APL-01', 'DT-SAM-01', 'LT-APL-01', 'BP-KEY-01'];
 const STAR = 'BP-KEY-01';
 
 // Chín thẻ của mỗi bên hành lang: ảnh cận cảnh trong Content/img/hero, tên theo SKU. Camera xen bàn phím, laptop.
-const HALL = ['dt-apl-01', 'bp-key-01', 'dt-xia-02', 'lt-asu-01', 'dt-sam-01', 'bp-key-02', 'dt-xia-01', 'bp-akk-01', 'lt-apl-01'];
+const HALL = ['dt-apl-01-2', 'bp-key-01', 'dt-xia-02', 'lt-asu-01', 'dt-sam-01', 'bp-key-02', 'dt-xia-01', 'bp-akk-01', 'lt-apl-01'];
 const SECONDS = 22; // một thẻ đi hết hành lang trong 22 giây, bằng số trong site.css
 
 /** Một dãy thẻ. --d là độ trễ, làm các thẻ cách đều nhau và lớp phủ tối chạy cùng nhịp với thẻ.

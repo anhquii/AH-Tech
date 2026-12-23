@@ -86,7 +86,7 @@
     <Content Include="Api\Payment.ashx" />
     <Content Include="Cart.aspx" />
     <Content Include="Checkout.aspx" />
-    <Content Include="Content\img\hero\dt-apl-01.webp" />
+    <Content Include="Content\img\hero\dt-apl-01-2.webp" />
     <Content Include="Content\img\hero\bp-key-01.webp" />
     <Content Include="Content\img\hero\dt-xia-02.webp" />
     <Content Include="Content\img\hero\lt-asu-01.webp" />
@@ -101,7 +101,7 @@
     <Content Include="Content\img\bp-asu-01-1.webp" />
     <Content Include="Content\img\bp-key-01-1.webp" />
     <Content Include="Content\img\bp-log-01-1.webp" />
-    <Content Include="Content\img\dt-apl-01-1.webp" />
+    <Content Include="Content\img\dt-apl-01-2.webp" />
     <Content Include="Content\img\dt-apl-02-1.webp" />
     <Content Include="Content\img\dt-sam-01-1.webp" />
     <Content Include="Content\img\dt-sam-02-1.webp" />

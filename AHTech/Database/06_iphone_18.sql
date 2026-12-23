@@ -4,6 +4,8 @@ USE AHTech;
 GO
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
+-- Ảnh mới mang tên mới, để trình duyệt không lấy ảnh cũ trong bộ nhớ đệm
+UPDATE ProductImages SET Url = '/Content/img/dt-apl-01-2.webp' WHERE Url LIKE '/Content/img/dt-apl-01-1.%';
 IF NOT EXISTS (SELECT 1 FROM Products WHERE Sku = 'DT-APL-01' AND Name = N'iPhone 16 Pro 256GB')
 BEGIN
     PRINT N'Không còn iPhone 16 Pro 256GB, bỏ qua.';
