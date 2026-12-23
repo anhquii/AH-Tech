@@ -3,6 +3,7 @@ import { get, money, useLoad } from '../lib';
 import { LoadState, useToast } from '../components/ui';
 import ProductReel from '../components/ProductReel';
 import useAddToCart from '../components/useAddToCart';
+import useSnapScroll from '../components/useSnapScroll';
 
 // Sản phẩm giới thiệu ở trang chủ, chọn theo mã SKU. Món nào ngừng bán thì tự biến mất.
 const FEATURED = ['DT-APL-01', 'LT-APL-01', 'BP-KEY-01', 'DT-SAM-01', 'LT-ASU-01', 'BP-AKK-01', 'DT-SAM-03', 'LT-APL-02'];
@@ -55,6 +56,7 @@ export default function HomePage() {
   const addToCart = useAddToCart(toast);
   const featured = useMemo(() => FEATURED.map((sku) => data?.find((p) => p.sku === sku)).filter(Boolean), [data]);
   const star = data?.find((p) => p.sku === STAR);
+  useSnapScroll('.hall, .featured, .spot');
 
   return (
     <>

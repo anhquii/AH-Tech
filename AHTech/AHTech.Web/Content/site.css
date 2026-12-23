@@ -643,7 +643,7 @@ dd { margin: 0; }
 .chat-name { flex: 1; line-height: 1.3; }
 .chat-name b { display: block; font-size: 14px; font-weight: 600; }
 .chat-name small { color: var(--bar-mute); font-size: 12px; }
-.chat-log { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding: 18px; color-scheme: dark; }
+.chat-log { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain; padding: 18px; color-scheme: dark; }
 .chat-msg { max-width: 85%; margin: 0; padding: 11px 15px; white-space: pre-line; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; }
 .chat-msg.bot { align-self: flex-start; border-radius: 18px 18px 18px 6px; background: #1C1C1E; }
 .chat-msg.user { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: var(--accent-dark); color: #0A0A0B; }
