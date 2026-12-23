@@ -23,9 +23,14 @@
         <meta property="og:description" content="<%: Seo.Description %>" />
         <meta property="og:image" content="<%: AHTech.Web.Seo.Absolute(Seo.Image) %>" />
         <% } %>
+        <% if (Seo.Path == "/") { %>
+        <%-- Tên web hiện trên Google, chỉ khai ở trang chủ --%>
+        <script type="application/ld+json">{ "@context": "https://schema.org", "@type": "WebSite", "name": "AH! Tech", "alternateName": "AH Tech", "url": "<%= AHTech.Web.Seo.Absolute("/") %>" }</script>
+        <% } %>
         <% if (GoogleVerify != "") { %><meta name="google-site-verification" content="<%: GoogleVerify %>" /><% } %>
         <link href="<%= AHTech.Web.Asset.Url("/Content/site.css") %>" rel="stylesheet" />
-        <link href="<%= AHTech.Web.Asset.Url("/Content/favicon.svg") %>" rel="icon" type="image/svg+xml" />
+        <%-- PNG chứ không SVG vì Google không nhận SVG. Không thêm ?v= vì Google cần địa chỉ icon cố định --%>
+        <link href="/Content/favicon.png" rel="icon" type="image/png" sizes="96x96" />
     </asp:PlaceHolder>
 </head>
 <body data-user="<%= UserKind %>" data-uid="<%= User == null ? "" : User.Id.ToString() %>">

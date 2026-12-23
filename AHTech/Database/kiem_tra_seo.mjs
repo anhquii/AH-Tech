@@ -72,6 +72,19 @@ for (const path of ['/Login.aspx', '/Register.aspx', '/Assistant.aspx', '/Forbid
   '/Product.aspx?id=99999', '/Shop.aspx?q=apple', '/Shop.aspx?category=99', `/Product.aspx?id=${trial?.id}`])
   check('Google không đưa lên: ' + path, (await page(path)).hidden);
 
+// --- Icon và tên web trên trang tìm kiếm ---
+// Google không nhận icon SVG, và muốn địa chỉ icon đứng yên nên không có đuôi ?v=
+const icons = [...home.raw.matchAll(/<link [^>]*rel="icon"[^>]*>/g)].map((m) => m[0].match(/href="([^"]*)"/)[1]);
+check('Trang chủ khai đúng một icon PNG, địa chỉ cố định', icons.join() === '/Content/favicon.png', icons.join());
+const bytes = async (path) => { const r = await fetch(BASE + path); return r.ok ? Buffer.from(await r.arrayBuffer()) : Buffer.alloc(24); };
+const png = await bytes('/Content/favicon.png');
+check('Icon PNG vuông, từ 48px trở lên', png.toString('latin1', 1, 4) === 'PNG' && png.readUInt32BE(16) === png.readUInt32BE(20) && png.readUInt32BE(16) >= 48);
+check('Có favicon.ico ở gốc web', (await bytes('/favicon.ico')).readUInt32LE(0) === 0x00010000);
+const siteOf = (p) => JSON.parse(p.raw.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? '{}');
+const site = siteOf(home);
+check('Trang chủ khai tên web cho Google', site['@type'] === 'WebSite' && site.name === 'AH! Tech' && site.url === home.canonical, JSON.stringify(site));
+check('Chỉ trang chủ khai tên web', !siteOf(shop)['@type'] && !siteOf(product)['@type']);
+
 // --- Nội dung server in sẵn ---
 check('Trang Sản phẩm có sẵn tên', product.body.includes(`<h1>${p1.name}</h1>`));
 check('Trang Sản phẩm có sẵn giá và mô tả', product.body.includes(vnd(p1.price)) && product.body.includes(p1.description));
