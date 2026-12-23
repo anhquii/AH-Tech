@@ -2,7 +2,7 @@
 // Cách chạy: node kiem_tra_luong.mjs http://localhost:5080
 // Chạy xong hãy chạy lại năm file SQL 01 đến 05 để có dữ liệu sạch.
 // Phần chuyển khoản dùng một payOS giả do chính bài này dựng lên, không tốn tiền. Trước khi mở web phải đặt:
-// Phần tự hủy lùi giờ đặt bằng sqlcmd, nên chỉ chạy được với CSDL ở máy này.
+// Phần tự hủy lùi giờ đặt bằng sqlcmd, nên chỉ chạy được với CSDL ở máy này. Web nối vào CSDL khác thì đặt tên đó ở biến AHTECH_DB.
 //   AHTECH_PAYOS_URL=http://localhost:5099, AHTECH_PAYOS_CLIENT_ID=thu, AHTECH_PAYOS_API_KEY=thu, AHTECH_PAYOS_CHECKSUM_KEY=khoa-thu
 import fs from 'node:fs';
 import http from 'node:http';
@@ -220,7 +220,7 @@ check('Đơn COD không tạo được link', (await start((await minh.post('Ord
 const thu = await find('BP-THU-01');
 const buyThu = async (method = 1) => (await minh.post('Orders', 'place', order(thu, 1, method))).data.id;
 /** Lùi giờ đặt trong CSDL để khỏi chờ thật. */
-const age = (...ids) => execFileSync('sqlcmd', ['-S', '.\\SQLEXPRESS', '-E', '-I', '-b', '-d', 'AHTech', '-Q',
+const age = (...ids) => execFileSync('sqlcmd', ['-S', '.\\SQLEXPRESS', '-E', '-I', '-b', '-d', process.env.AHTECH_DB ?? 'AHTech', '-Q',
   `UPDATE Orders SET CreatedAt = DATEADD(SECOND, -200, CreatedAt) WHERE Id IN (${ids.join(',')})`]);
 const moneyOf = (id, who = admin) => who.post('AdminOrders', 'money', { id });
 
@@ -331,6 +331,13 @@ check('Trùng SKU bị chặn', (await admin.post('AdminProducts', 'save', np)).
 check('Giá 0 bị chặn', (await admin.post('AdminProducts', 'save', { ...np, sku: 'X1', price: 0 })).status === 400);
 const ed = await admin.post('AdminProducts', 'save', { ...np, id: created.data.id, name: 'Tên mới', price: 600000 });
 check('Sửa sản phẩm', ed.status === 200 && (await find(np.sku)).name === 'Tên mới', JSON.stringify(ed));
+// Mô tả dài nhất được phép, có dấu nháy, xuống dòng và mã lạ: thẻ mô tả vẫn gọn, trang vẫn đọc được
+const long = ('Máy "xịn" </script><b>\n' + 'mô tả dài '.repeat(190)).trim();
+await admin.post('AdminProducts', 'save', { ...np, id: created.data.id, name: 'Tên mới', price: 600000, description: long });
+const longPage = await (await guest.raw('/Product.aspx?id=' + created.data.id)).text();
+const longMeta = decode(longPage.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '').replace(/&quot;/g, '"');
+check('Mô tả dài: thẻ mô tả gọn và vẫn ghi hàng giả lập', longMeta.length <= 160 && longMeta.startsWith('Giá 600.000₫. Máy "xịn"') && longMeta.endsWith('Bài tập lớn, hàng giả lập.'), longMeta);
+check('Mô tả có mã lạ không phá khối dữ liệu', JSON.parse(longPage.match(/id="page-data">([\s\S]*?)<\/script>/)?.[1] ?? '{}').product?.description === long);
 const fake = new FormData(); fake.append('file', new Blob(['<html>xin chao</html>']), 'a.png');
 check('File giả làm ảnh bị chặn', (await admin.raw('/Api/AdminProducts.ashx?action=upload', { method: 'POST', headers: { 'X-Requested-With': 'AHTech' }, body: fake })).status === 400);
 

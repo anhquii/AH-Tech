@@ -8,6 +8,7 @@ namespace AHTech.Web
     {
         public const string TrialSku = "BP-THU-01";
         protected ProductDetailDto Product { get; private set; }
+        protected bool SoldOut { get { return Product.Available <= 0; } }
 
         protected void Page_Load(object sender, EventArgs e)
         {

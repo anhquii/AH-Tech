@@ -25,6 +25,9 @@ async function page(path) {
     path, status: r.status, type: r.headers.get('content-type') ?? '', raw, meta,
     title: decode(raw.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '').trim(),
     canonical: decode(raw.match(/<link rel="canonical" href="([^"]*)"/)?.[1] ?? ''),
+    // Nội dung thấy được khi chưa chạy JavaScript: bỏ mọi khối script
+    body: decode(raw.replace(/<head>[\s\S]*?<\/head>/, '').replace(/<script[\s\S]*?<\/script>/g, '')),
+    data: JSON.parse(raw.match(/<script type="application\/json" id="page-data">([\s\S]*?)<\/script>/)?.[1] ?? '{}'),
     hidden: /noindex/.test(meta('robots') ?? ''),
   };
 }
@@ -68,6 +71,13 @@ check('Có ảnh xem trước của trang chủ', (home.meta('og:image') ?? '').
 for (const path of ['/Login.aspx', '/Register.aspx', '/Assistant.aspx', '/Forbidden.aspx', '/Error.html', '/khong-co',
   '/Product.aspx?id=99999', '/Shop.aspx?q=apple', '/Shop.aspx?category=99', `/Product.aspx?id=${trial?.id}`])
   check('Google không đưa lên: ' + path, (await page(path)).hidden);
+
+// --- Nội dung server in sẵn ---
+check('Trang Sản phẩm có sẵn tên', product.body.includes(`<h1>${p1.name}</h1>`));
+check('Trang Sản phẩm có sẵn giá và mô tả', product.body.includes(vnd(p1.price)) && product.body.includes(p1.description));
+check('Trang Sản phẩm có sẵn đủ thông số', p1.specs.length > 0 && p1.specs.every((s) => product.body.includes(s.name) && product.body.includes(s.value)));
+check('Trang Sản phẩm không còn chữ Đang tải', !product.body.includes('Đang tải'));
+check('Dữ liệu gửi cho React đúng món', product.data.product?.name === p1.name);
 
 console.log(failed ? `\nCó ${failed} mục HỎNG.` : '\nĐẠT hết.');
 process.exitCode = failed ? 1 : 0;

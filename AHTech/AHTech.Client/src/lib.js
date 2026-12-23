@@ -67,6 +67,11 @@ export async function uploadImage(file) {
   });
 }
 
+/** Dữ liệu server gửi kèm trong trang, có sẵn ngay lần vẽ đầu nên không phải chờ gọi API. */
+export function pageData() {
+  return JSON.parse(document.getElementById('page-data')?.textContent || '{}');
+}
+
 // ---------- Hook: tải dữ liệu kèm trạng thái đang tải và lỗi ----------
 
 export function useLoad(load, deps) {

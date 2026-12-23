@@ -1,17 +1,15 @@
 import { useState } from 'react';
-import { get, goToLogin, money, queryParam, useLoad, userKind } from '../lib';
-import { Icon, LoadState, Modal, Quantity, useToast } from '../components/ui';
+import { goToLogin, money, pageData, userKind } from '../lib';
+import { Icon, Modal, Quantity, useToast } from '../components/ui';
 import useAddToCart from '../components/useAddToCart';
 
 export default function ProductPage() {
-  const { data: p, error, reload } = useLoad(() => get('Catalog', 'detail', { id: queryParam('id') }), []);
+  const [p] = useState(() => pageData().product);
   const [image, setImage] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const toast = useToast();
   const addToCart = useAddToCart(toast);
-
-  if (!p) return <div className="wrap block"><LoadState data={p} error={error} reload={reload} /></div>;
 
   const soldOut = p.available <= 0;
   const buyNow = () => {
