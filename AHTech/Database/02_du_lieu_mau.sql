@@ -8,9 +8,9 @@ INSERT Users(FullName,Email,Phone,PasswordHash,Role,ReceiverName,ReceiverPhone,R
 (N'Quản trị AH! Tech','admin@ahtech.test','0900000001','100000.QFq4bnaJt2UG/TsD2hG93g==.WZlsE0RZaj5OKcy3JV+eQ/dpquvvSxl0dxHBI/iBmPY=',1,NULL,NULL,NULL),
 (N'Khách Minh','minh@ahtech.test','0900000002','100000.uXkLlRWycxNavcRiwSo66w==.nlfo/J7jKS5MlUGw0HIXpyTjMVM90VyU3FevTzh3/oE=',0,N'Khách Minh','0900000002',N'12 Đường Mẫu, Quận 1, TP. HCM'),
 (N'Khách Lan','lan@ahtech.test','0900000003','100000.z7EHhYc69cYwYcn+1zJ5og==.Ns3blfh18my57QNBA731ib6DkiuaBv2lhzdhaY3hzoI=',0,N'Khách Lan','0900000003',N'34 Đường Mẫu, Quận 3, TP. HCM');
-INSERT Products(Sku,Name,CategoryId,BrandId,Price,Description,IsActive,Stock) VALUES ('DT-APL-01',N'iPhone 16 Pro 256GB',1,(SELECT Id FROM Brands WHERE Name=N'Apple'),28990000,N'Điện thoại khung titan, camera tốt, hiệu năng mạnh.',1,12);
+INSERT Products(Sku,Name,CategoryId,BrandId,Price,Description,IsActive,Stock) VALUES ('DT-APL-01',N'iPhone 18 Pro Max 2TB',1,(SELECT Id FROM Brands WHERE Name=N'Apple'),80990000,N'Bản bộ nhớ cao nhất, màu đỏ Burgundy, ba camera 48MP, khung nhôm nguyên khối.',1,12);
 INSERT ProductImages(ProductId,Url,SortOrder) VALUES (1,'/Content/img/dt-apl-01-1.webp',0);
-INSERT ProductSpecs(ProductId,Name,Value,SortOrder) VALUES (1,N'Màn hình',N'6.3 inch OLED 120Hz',0),(1,N'Chip',N'A18 Pro',1),(1,N'Bộ nhớ',N'256GB',2);
+INSERT ProductSpecs(ProductId,Name,Value,SortOrder) VALUES (1,N'Màn hình',N'6.9 inch OLED 120Hz',0),(1,N'Chip',N'A20 Pro',1),(1,N'Bộ nhớ',N'2TB',2),(1,N'Màu',N'Đỏ Burgundy',3);
 INSERT Products(Sku,Name,CategoryId,BrandId,Price,Description,IsActive,Stock) VALUES ('DT-APL-02',N'iPhone 15 128GB',1,(SELECT Id FROM Brands WHERE Name=N'Apple'),18490000,N'Điện thoại gọn nhẹ, cổng USB-C.',1,14);
 INSERT ProductImages(ProductId,Url,SortOrder) VALUES (2,'/Content/img/dt-apl-02-1.webp',0);
 INSERT ProductSpecs(ProductId,Name,Value,SortOrder) VALUES (2,N'Màn hình',N'6.1 inch OLED 60Hz',0),(2,N'Chip',N'A16 Bionic',1),(2,N'Bộ nhớ',N'128GB',2);
@@ -51,7 +51,7 @@ INSERT Products(Sku,Name,CategoryId,BrandId,Price,Description,IsActive,Stock) VA
 INSERT ProductImages(ProductId,Url,SortOrder) VALUES (14,'/Content/img/bp-asu-01-1.webp',0);
 INSERT ProductSpecs(ProductId,Name,Value,SortOrder) VALUES (14,N'Kiểu',N'75%',0),(14,N'Kết nối',N'3 chế độ',1),(14,N'Switch',N'Hot swap',2);
 INSERT ImportReceipts(ImportDate,Status,CreatedById) VALUES ('20261120',1,1),('20261203',0,1);
-INSERT ImportReceiptItems(ReceiptId,ProductId,ProductName,Sku,Quantity) VALUES (1,1,N'iPhone 16 Pro 256GB','DT-APL-01',12),
+INSERT ImportReceiptItems(ReceiptId,ProductId,ProductName,Sku,Quantity) VALUES (1,1,N'iPhone 18 Pro Max 2TB','DT-APL-01',12),
 (1,2,N'iPhone 15 128GB','DT-APL-02',15),
 (1,3,N'Galaxy S25 Ultra 256GB','DT-SAM-01',8),
 (1,4,N'Galaxy A56 5G','DT-SAM-02',20),

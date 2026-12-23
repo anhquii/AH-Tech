@@ -4,7 +4,7 @@ import { Empty, Icon, LoadState, useToast } from '../components/ui';
 import ProductCard from '../components/ProductCard';
 import useAddToCart from '../components/useAddToCart';
 
-const MAX = 60; // thanh giá tính bằng triệu đồng
+const MAX = 90; // thanh giá tính bằng triệu đồng, phải cao hơn món đắt nhất
 
 /** Hai thanh kéo chồng lên nhau: chọn giá thấp nhất và cao nhất. */
 function PriceRange({ lo, hi, onChange }) {

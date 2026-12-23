@@ -7,7 +7,7 @@ import useChat from '../components/useChat';
 const isAdmin = userKind() === 'admin';
 const ASKS = isAdmin
   ? ['Có bao nhiêu đơn đang chờ xác nhận?', 'Sản phẩm nào sắp hết hàng?', 'Sản phẩm nào đang ngừng bán?', 'Khi nào thì kho bị trừ?']
-  : ['So sánh iPhone 16 Pro với Galaxy S25 Ultra giúp mình', 'Laptop dưới 25 triệu cho sinh viên', 'Bàn phím cơ nào gõ êm?', 'Đơn hàng của tôi tới đâu rồi?'];
+  : ['So sánh iPhone 18 Pro Max với Galaxy S25 Ultra giúp mình', 'Laptop dưới 25 triệu cho sinh viên', 'Bàn phím cơ nào gõ êm?', 'Đơn hàng của tôi tới đâu rồi?'];
 const HOME = isAdmin ? '/Admin/Default.aspx' : '/Default.aspx';
 
 /** Trang vừa rời để sang đây. Chỉ nhận địa chỉ trong web này, tránh bị dẫn sang trang lạ. */
