@@ -2,7 +2,8 @@
 
 export const SLICES = 16; // CSS không uốn cong được một khung, nên cắt khung thành 16 lát thẳng, mỗi lát xoay một chút
 export const ASPECT = 4 / 3; // khung rộng bằng 4/3 chiều cao
-const HEIGHT = 250;
+const HEIGHT = 250; // khung cao 250px khi cả phần cao 660px, màn cao hay thấp hơn thì phóng theo
+const FULL = 660;
 const GAP = 0.07; // khe giữa hai khung, so với chiều cao khung
 const BEND = 80; // tới mép màn hình thì dải đã cong được 80 độ
 const CAM = 1.6; // mắt nhìn cách màn hình 1,6 lần bán kính
@@ -10,9 +11,10 @@ const CAM = 1.6; // mắt nhìn cách màn hình 1,6 lần bán kính
 /** Chia lấy dư, luôn ra số từ 0 tới m - 1, kể cả khi n âm. */
 export const mod = (n, m) => ((n % m) + m) % m;
 
-/** Kích thước dải theo chiều rộng màn hình. w, h, radius, camera là px; unit, pitch, limit là độ. */
-export function measure(width) {
-  const h = Math.min(HEIGHT, (width * 0.55) / ASPECT); // khung không rộng quá 55% màn hình
+/** Kích thước dải theo chiều rộng và chiều cao của chỗ chứa nó. w, h, radius, camera là px; unit, pitch, limit là độ. */
+export function measure(width, height = FULL) {
+  const zoom = Math.max(0.8, Math.min(1.35, height / FULL));
+  const h = Math.min(HEIGHT * zoom, (width * 0.55) / ASPECT); // khung không rộng quá 55% màn hình
   const bend = (BEND * Math.PI) / 180;
   const radius = (width * (CAM - 1 + Math.cos(bend))) / (2 * CAM * Math.sin(bend));
   const unit = ((h / radius) * 180) / Math.PI; // một đoạn dài bằng chiều cao khung chiếm bao nhiêu độ

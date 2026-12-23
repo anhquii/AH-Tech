@@ -26,7 +26,7 @@ export default function ProductReel({ products, onAdd }) {
   const product = products[center % total];
 
   useLayoutEffect(() => {
-    const watch = new ResizeObserver(([entry]) => entry.contentRect.width > 0 && setSize(measure(entry.contentRect.width)));
+    const watch = new ResizeObserver(([{ contentRect: box }]) => box.width > 0 && setSize(measure(box.width, box.height)));
     watch.observe(root.current);
     return () => watch.disconnect();
   }, []);

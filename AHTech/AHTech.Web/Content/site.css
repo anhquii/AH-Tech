@@ -313,18 +313,19 @@ input[type=radio], input[type=checkbox] { accent-color: var(--accent); width: 20
 .hall .btn:focus-visible { box-shadow: 0 0 0 3px var(--accent-dark); }
 /* Sản phẩm nổi bật: dải khung cong, tính trong components/reel.js. Chỉ lát ảnh và cụm giá nhận chuột, chỗ trống thì không */
 .featured { position: relative; overflow: hidden; padding: 52px 0 64px; background: var(--fill); }
-.featured:has(.reel) { height: 660px; padding-bottom: 0; }
+/* Hai phần dưới cao vừa vùng nhìn dưới thanh menu (64px). --stage là chỗ của dải, nằm giữa phần khi màn hình rất cao. */
+.featured:has(.reel) { --stage: clamp(528px, 100svh - 64px, 891px); height: max(528px, 100svh - 64px); padding: calc((max(528px, 100svh - 64px) - var(--stage)) / 2 + var(--stage) * .079) 0 0; }
 .featured h2, .featured > a { position: relative; z-index: 1; display: block; width: max-content; margin: 0 auto; }
 .featured h2 { margin-bottom: 8px; font-size: 40px; letter-spacing: -.035em; }
 .featured .wait, .featured .load-error { margin-top: 36px; }
-.reel { position: absolute; inset: 0; pointer-events: none; }
+.reel { position: absolute; inset: 0; height: var(--stage); margin: auto 0; pointer-events: none; }
 .reel-band { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
 .reel-tile { position: absolute; left: 50%; top: 47%; }
 .reel-slice { position: absolute; top: 0; height: 100%; overflow: hidden; border: solid var(--hair); border-width: 1px 0; background: #FFF; pointer-events: auto; cursor: pointer; }
 .reel-slice:first-child { border-left-width: 1px; border-radius: 16px 0 0 16px; }
 .reel-slice:last-child { border-right-width: 1px; border-radius: 0 16px 16px 0; }
 .reel-slice img { position: absolute; top: 1%; height: 98%; max-width: none; object-fit: contain; }
-.reel-info { position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); text-align: center; pointer-events: auto; }
+.reel-info { position: absolute; left: 50%; bottom: 5.5%; transform: translateX(-50%); text-align: center; pointer-events: auto; }
 .reel-text { margin-bottom: 16px; white-space: nowrap; animation: reelIn .25s ease; }
 .reel-text h3 { margin: 0 0 6px; font-size: 21px; }
 .reel-text .price { margin-right: 14px; font-size: 17px; }
@@ -334,7 +335,7 @@ input[type=radio], input[type=checkbox] { accent-color: var(--accent); width: 20
 @keyframes reelIn { from { opacity: 0; } }
 .featured .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .featured .thumb { background: #FFF; }
-.spot { padding: 40px 0; background: #0A0A0B; color: var(--on-bar); }
+.spot { display: flex; align-items: center; min-height: calc(100svh - 64px); padding: 24px 0; background: #0A0A0B; color: var(--on-bar); }
 .spot .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
 .spot .over { margin-bottom: 14px; color: var(--accent-dark); font-size: 13px; }
 .spot h2 { margin-bottom: 18px; font-size: 56px; line-height: 1.05; letter-spacing: -.04em; }
@@ -344,7 +345,7 @@ input[type=radio], input[type=checkbox] { accent-color: var(--accent); width: 20
 .spot-specs div { padding: 18px; border-radius: 16px; background: linear-gradient(180deg, #1D1D1F, #161618); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
 .spot-specs small { display: block; margin-bottom: 6px; color: var(--bar-mute); font-size: 12px; }
 .spot a { color: var(--accent-dark); }
-.spot-img { background: radial-gradient(50% 45% at 50% 50%, rgba(0, 88, 204, .45), transparent 100%); }
+.spot-img { max-height: calc(100svh - 112px); object-fit: contain; background: radial-gradient(50% 45% at 50% 50%, rgba(0, 88, 204, .45), transparent 100%); }
 /* Đường đi của thẻ, chép nguyên từ canvas HeroHanhLang */
 @keyframes ahRailR{0%{transform:translate3d(-11.00cqw,0,-258.46cqw) rotateY(-6.00deg)}4.17%{transform:translate3d(-3.79cqw,0,-225.92cqw) rotateY(-6.92deg)}8.33%{transform:translate3d(2.73cqw,0,-197.04cqw) rotateY(-7.83deg)}12.50%{transform:translate3d(8.60cqw,0,-171.43cqw) rotateY(-8.75deg)}16.67%{transform:translate3d(13.87cqw,0,-148.70cqw) rotateY(-9.67deg)}20.83%{transform:translate3d(18.56cqw,0,-128.54cqw) rotateY(-10.58deg)}25%{transform:translate3d(22.72cqw,0,-110.65cqw) rotateY(-11.50deg)}29.17%{transform:translate3d(26.37cqw,0,-94.78cqw) rotateY(-12.42deg)}33.33%{transform:translate3d(29.57cqw,0,-80.70cqw) rotateY(-13.33deg)}37.50%{transform:translate3d(32.34cqw,0,-68.21cqw) rotateY(-14.25deg)}41.67%{transform:translate3d(34.71cqw,0,-57.13cqw) rotateY(-15.17deg)}45.83%{transform:translate3d(36.73cqw,0,-47.30cqw) rotateY(-16.08deg)}50%{transform:translate3d(38.42cqw,0,-38.58cqw) rotateY(-17.00deg)}54.17%{transform:translate3d(39.81cqw,0,-30.84cqw) rotateY(-17.92deg)}58.33%{transform:translate3d(40.94cqw,0,-23.98cqw) rotateY(-18.83deg)}62.50%{transform:translate3d(41.84cqw,0,-17.89cqw) rotateY(-19.75deg)}66.67%{transform:translate3d(42.53cqw,0,-12.48cqw) rotateY(-20.67deg)}70.83%{transform:translate3d(43.06cqw,0,-7.69cqw) rotateY(-21.58deg)}75%{transform:translate3d(43.43cqw,0,-3.44cqw) rotateY(-22.50deg)}79.17%{transform:translate3d(43.69cqw,0,0.33cqw) rotateY(-23.42deg)}83.33%{transform:translate3d(43.85cqw,0,3.68cqw) rotateY(-24.33deg)}87.50%{transform:translate3d(43.94cqw,0,6.65cqw) rotateY(-25.25deg)}91.67%{transform:translate3d(43.98cqw,0,9.28cqw) rotateY(-26.17deg)}95.83%{transform:translate3d(44.00cqw,0,11.62cqw) rotateY(-27.08deg)}100%{transform:translate3d(44.00cqw,0,13.70cqw) rotateY(-28.00deg)}}
 @keyframes ahRailL{0%{transform:translate3d(11.00cqw,0,-258.46cqw) rotateY(6.00deg)}4.17%{transform:translate3d(3.79cqw,0,-225.92cqw) rotateY(6.92deg)}8.33%{transform:translate3d(-2.73cqw,0,-197.04cqw) rotateY(7.83deg)}12.50%{transform:translate3d(-8.60cqw,0,-171.43cqw) rotateY(8.75deg)}16.67%{transform:translate3d(-13.87cqw,0,-148.70cqw) rotateY(9.67deg)}20.83%{transform:translate3d(-18.56cqw,0,-128.54cqw) rotateY(10.58deg)}25%{transform:translate3d(-22.72cqw,0,-110.65cqw) rotateY(11.50deg)}29.17%{transform:translate3d(-26.37cqw,0,-94.78cqw) rotateY(12.42deg)}33.33%{transform:translate3d(-29.57cqw,0,-80.70cqw) rotateY(13.33deg)}37.50%{transform:translate3d(-32.34cqw,0,-68.21cqw) rotateY(14.25deg)}41.67%{transform:translate3d(-34.71cqw,0,-57.13cqw) rotateY(15.17deg)}45.83%{transform:translate3d(-36.73cqw,0,-47.30cqw) rotateY(16.08deg)}50%{transform:translate3d(-38.42cqw,0,-38.58cqw) rotateY(17.00deg)}54.17%{transform:translate3d(-39.81cqw,0,-30.84cqw) rotateY(17.92deg)}58.33%{transform:translate3d(-40.94cqw,0,-23.98cqw) rotateY(18.83deg)}62.50%{transform:translate3d(-41.84cqw,0,-17.89cqw) rotateY(19.75deg)}66.67%{transform:translate3d(-42.53cqw,0,-12.48cqw) rotateY(20.67deg)}70.83%{transform:translate3d(-43.06cqw,0,-7.69cqw) rotateY(21.58deg)}75%{transform:translate3d(-43.43cqw,0,-3.44cqw) rotateY(22.50deg)}79.17%{transform:translate3d(-43.69cqw,0,0.33cqw) rotateY(23.42deg)}83.33%{transform:translate3d(-43.85cqw,0,3.68cqw) rotateY(24.33deg)}87.50%{transform:translate3d(-43.94cqw,0,6.65cqw) rotateY(25.25deg)}91.67%{transform:translate3d(-43.98cqw,0,9.28cqw) rotateY(26.17deg)}95.83%{transform:translate3d(-44.00cqw,0,11.62cqw) rotateY(27.08deg)}100%{transform:translate3d(-44.00cqw,0,13.70cqw) rotateY(28.00deg)}}

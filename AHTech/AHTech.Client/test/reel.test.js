@@ -11,9 +11,9 @@ test('khung cao 250, tỉ lệ 4:3, thu lại khi màn hẹp', () => {
 });
 
 test('đủ khung để chỗ nối luôn nằm ngoài màn hình', () => {
-  for (const width of [320, 1366, 1466, 1920, 2560, 3840]) {
-    const m = measure(width);
-    assert.ok((m.count - 1) * m.pitch >= 2 * m.limit, `màn ${width}`);
+  for (const width of [320, 1366, 1466, 1920, 2560, 3840]) for (const height of [528, 660, 891]) {
+    const m = measure(width, height);
+    assert.ok((m.count - 1) * m.pitch >= 2 * m.limit, `màn ${width} x ${height}`);
   }
 });
 
@@ -35,4 +35,10 @@ test('lát cong đều, đối xứng hai bên', () => {
   const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} khác ${b}`);
   near(sliceAngle(0, 20), -sliceAngle(SLICES - 1, 20));
   for (let i = 1; i < SLICES; i++) near(sliceAngle(i - 1, 20) - sliceAngle(i, 20), (ASPECT * 20) / SLICES);
+});
+
+test('khung phóng theo chiều cao, từ 0,8 đến 1,35 lần', () => {
+  assert.equal(measure(1920, 886).h, (250 * 886) / 660);
+  assert.equal(measure(2560, 1400).h, 337.5);
+  assert.equal(measure(1366, 400).h, 200);
 });
