@@ -12,6 +12,7 @@ namespace AHTech.Web
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Response.Cache.SetNoStore(); // Trang mang sẵn giá và tồn kho, bấm Quay lại phải lấy bản mới
             // Sản phẩm không có hoặc đã ngừng bán thì hiện trang 404. Có thì React lo phần còn lại.
             int id;
             int.TryParse(Request.QueryString["id"], out id);

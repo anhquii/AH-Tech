@@ -18,6 +18,7 @@ namespace AHTech.Web
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            Response.Cache.SetNoStore(); // Trang mang sẵn giá và tồn kho, bấm Quay lại phải lấy bản mới
             using (var services = new AppServices())
             {
                 var all = services.Catalog.Search(new ProductFilter());

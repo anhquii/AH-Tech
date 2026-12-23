@@ -22,7 +22,7 @@ async function page(path) {
     return tag ? decode(tag[1]) : null;
   };
   return {
-    path, status: r.status, type: r.headers.get('content-type') ?? '', raw, meta,
+    path, status: r.status, cache: r.headers.get('cache-control') ?? '', type: r.headers.get('content-type') ?? '', raw, meta,
     title: decode(raw.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '').trim(),
     canonical: decode(raw.match(/<link rel="canonical" href="([^"]*)"/)?.[1] ?? ''),
     // Nội dung thấy được khi chưa chạy JavaScript: bỏ mọi khối script
@@ -82,12 +82,21 @@ check('Dữ liệu gửi cho React đúng món', product.data.product?.name === 
 // Cửa hàng: danh sách server in phải trùng danh sách React sẽ xin từ API
 const linksOf = (p) => [...new Set([...p.body.matchAll(/\/Product\.aspx\?id=(\d+)/g)].map((m) => Number(m[1])))];
 for (const [query, filter] of [['', {}], ['?category=1&brand=1', { category: 1, brands: 1 }], ['?category=abc', { category: 'abc' }],
+  ['?category=<b>', { category: 'abc' }], ['?brand=<b>', { brands: 'NaN' }], ['?category=1&category=2', { category: 1 }],
   ['?brand=abc', { brands: 'NaN' }], ['?brand=0', { brands: 0 }], ['?q=apple', { q: 'apple' }]]) {
   const p = await page('/Shop.aspx' + query);
   const want = (await api('search', filter)).map((x) => x.id);
   check('Cửa hàng in đúng danh sách: ' + (query || 'không lọc'),
     p.status === 200 && linksOf(p).join() === want.join() && p.data.products?.map((x) => x.id).join() === want.join(), linksOf(p).join());
 }
+// Món thử thanh toán giá 10.000₫ không được tính vào câu giới thiệu
+const real = all.filter((p) => p !== trial);
+check('Mô tả Cửa hàng không tính món thử thanh toán', (shop.meta('description') ?? '').startsWith(
+  `Sản phẩm: ${real.length} sản phẩm, giá từ ${vnd(Math.min(...real.map((p) => p.price)))}.`), shop.meta('description'));
+if (trial && !real.some((p) => p.brandId === trial.brandId))
+  check('Google không đưa lên trang hãng chỉ có món thử', (await page('/Shop.aspx?brand=' + trial.brandId)).hidden);
+// Giá và tồn kho nằm trong trang, nên bấm Quay lại phải tải trang mới
+for (const p of [home, shop, product]) check('Trình duyệt không giữ bản cũ: ' + p.path, p.cache.includes('no-store'), p.cache);
 const phones = await page('/Shop.aspx?category=1');
 check('Cửa hàng có sẵn tiêu đề, tên và giá', phones.body.includes('<h1>Điện thoại</h1>')
   && all.filter((p) => p.categoryId === 1).every((p) => phones.body.includes(p.name) && phones.body.includes(vnd(p.price))));
