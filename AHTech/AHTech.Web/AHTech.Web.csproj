@@ -95,6 +95,7 @@
     <Content Include="Content\img\hero\dt-xia-01.webp" />
     <Content Include="Content\img\hero\bp-akk-01.webp" />
     <Content Include="Content\img\hero\lt-apl-01.webp" />
+    <Content Include="Content\favicon.svg" />
     <Content Include="Content\img\keyboard-1.svg" />
     <Content Include="Content\img\keyboard-2.svg" />
     <Content Include="Content\img\bp-akk-01-1.webp" />

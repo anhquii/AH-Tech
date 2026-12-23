@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <asp:PlaceHolder runat="server">
         <link href="<%= AHTech.Web.Asset.Url("/Content/site.css") %>" rel="stylesheet" />
+        <link href="<%= AHTech.Web.Asset.Url("/Content/favicon.svg") %>" rel="icon" type="image/svg+xml" />
     </asp:PlaceHolder>
 </head>
 <body data-user="admin" data-uid="<%= AHTech.Web.CurrentUser.Get().Id %>" class="admin">

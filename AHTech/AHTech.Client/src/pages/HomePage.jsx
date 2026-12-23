@@ -66,7 +66,7 @@ export default function HomePage() {
         </div>
         <div className="hall-shade" />
         <div className="hall-text">
-          <h1>Điện thoại, laptop, bàn phím.<br /><em>Ngay trước mắt.</em></h1>
+          <h1>AH Tech<br /><em>Công nghệ dành cho bạn</em></h1>
           <div>
             <p>Máy chính hãng của Apple, Samsung, ASUS, Keychron và nhiều hãng khác. Cửa hàng giả lập, không giao hàng thật.</p>
             <a href="/Shop.aspx" className="btn primary">Xem cửa hàng</a>
