@@ -11,13 +11,17 @@ const STAR = 'BP-KEY-01';
 const HALL = ['cam-xiaomi2', 'canh-mac', 'phim-xanh', 'light-a', 'hoa-laptop', 'cam-iphone', 'neon-mac', 'light-b', 'vong-laptop'];
 const SECONDS = 22; // một thẻ đi hết hành lang trong 22 giây, bằng số trong site.css
 
-/** Một dãy thẻ. --d là độ trễ, làm các thẻ cách đều nhau và lớp phủ tối chạy cùng nhịp với thẻ. */
+/** Một dãy thẻ. --d là độ trễ, làm các thẻ cách đều nhau và lớp phủ tối chạy cùng nhịp với thẻ.
+    Mặt thẻ vẽ hai lần: lần hai lật ngược làm bóng trên sàn. */
 function Rail({ side }) {
   return HALL.map((name, i) => {
-    const light = name.startsWith('light');
+    const face = (extra) => (name.startsWith('light')
+      ? <div className={`face ${name}${extra}`} />
+      : <img className={`face${extra}`} src={`/Content/img/hero/${name}.webp`} alt="" />);
     return (
-      <div key={name} className={`rail-card ${side}${light ? ' ' + name : ''}`} style={{ '--d': `${(-SECONDS / HALL.length) * i}s` }}>
-        {!light && <img src={`/Content/img/hero/${name}.webp`} alt="" />}
+      <div key={name} className={`rail-card ${side}`} style={{ '--d': `${(-SECONDS / HALL.length) * i}s` }}>
+        {face('')}
+        {face(' mirror')}
       </div>
     );
   });
