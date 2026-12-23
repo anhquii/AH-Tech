@@ -13,6 +13,7 @@ namespace AHTech.Infrastructure
 
         public List<StockRowDto> GetStock(int? categoryId)
         {
+            const int pending = (int)OrderStatus.Pending;
             const int confirmed = (int)OrderStatus.Confirmed;
             const int preparing = (int)OrderStatus.Preparing;
             const int shipping = (int)OrderStatus.Shipping;
@@ -23,6 +24,8 @@ namespace AHTech.Infrastructure
                 .OrderBy(p => p.Id).Select(p => new StockRowDto
                 {
                     Id = p.Id, Name = p.Name, Sku = p.Sku, Remaining = p.Stock,
+                    Available = p.Stock - (p.OrderItems.Where(i => i.Order.Status == pending)
+                        .Sum(i => (int?)i.Quantity) ?? 0),
                     Sold = p.OrderItems.Where(i => i.Order.Status == delivered).Sum(i => (int?)i.Quantity) ?? 0,
                     Processing = p.OrderItems.Where(i => i.Order.Status == confirmed || i.Order.Status == preparing)
                         .Sum(i => (int?)i.Quantity) ?? 0,

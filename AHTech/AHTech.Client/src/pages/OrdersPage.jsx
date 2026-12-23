@@ -43,17 +43,44 @@ function List() {
   );
 }
 
+/** Câu báo dưới khung chuyển khoản. */
+function payNote({ received, isClosed, expired, total }) {
+  if (received > 0) {
+    const text = `Đã nhận ${money(received)}, còn thiếu ${money(Math.max(0, total - received))}.`;
+    return isClosed ? text + ' Mã QR đã đóng, hãy liên hệ cửa hàng.' : text;
+  }
+  if (expired) return 'Đã hết giờ. Đang kiểm tra lần cuối xem tiền đã về chưa.';
+  if (isClosed) return 'Mã QR đã đóng. Bấm nút để tạo mã mới.';
+  return 'Đang chờ tiền về. Trang này tự cập nhật sau khi bạn trả.';
+}
+
 function Detail({ id }) {
   const { data: order, setData: setOrder, error, reload } = useLoad(() => get('Orders', 'detail', { id }), [id]);
   const [askCancel, setAskCancel] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [received, setReceived] = useState(0);
+  const [cash, setCash] = useState({ received: 0, isClosed: false }); // Câu trả lời mới nhất của payOS
+  const [left, setLeft] = useState(null); // Số giây còn lại để trả tiền
   const [round, setRound] = useState(0); // Tăng lên để bắt đầu lượt hỏi mới
   const toast = useToast();
   const waiting = order?.status === 0 && order.paymentMethod === 1 && !order.isPaid;
-  const asking = waiting && order.paymentStarted;
+  const expired = waiting && left === 0;
+  const asking = waiting && (order.paymentStarted || expired);
+  const { received, isClosed } = cash;
 
-  // Đã mở trang trả tiền thì 5 giây hỏi server một lần, tối đa 10 phút
+  // Server cho biết còn bao nhiêu giây, trình duyệt chỉ đếm lùi. Giờ máy khách sai cũng không sao
+  useEffect(() => {
+    if (order?.paySecondsLeft == null) {
+      setLeft(null);
+      return undefined;
+    }
+    const end = Date.now() + order.paySecondsLeft * 1000;
+    const tick = () => setLeft(Math.max(0, Math.ceil((end - Date.now()) / 1000)));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [order]);
+
+  // Đã mở trang trả tiền, hoặc vừa hết giờ, thì 5 giây hỏi server một lần, tối đa 10 phút
   useEffect(() => {
     if (!asking) return undefined;
     let timer, stopped = false;
@@ -62,7 +89,11 @@ function Detail({ id }) {
       try {
         const result = await post('Payment', 'check', { id: Number(id) });
         if (stopped) return;
-        setReceived(result.received);
+        setCash(result);
+        if (result.isCancelled) {
+          reload();
+          return;
+        }
         if (result.isPaid) {
           toast.ok('Đã nhận được tiền. Cảm ơn bạn!');
           reload();
@@ -78,7 +109,7 @@ function Detail({ id }) {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [asking, id, round]);
+  }, [asking, expired, id, round]);
 
   const pay = async () => {
     setBusy(true);
@@ -121,15 +152,12 @@ function Detail({ id }) {
             <span className="fake">TIỀN LÀ THẬT · HÀNG VÀ GIAO HÀNG LÀ GIẢ LẬP</span>
             <h2>Chuyển khoản bằng mã QR</h2>
             <dl><dt>Số tiền</dt><dt>Nội dung</dt><dd className="num">{money(order.total)}</dd><dd className="code">{order.code}</dd></dl>
-            {asking && (
-              <p className="pay-wait" role="status">
-                {received > 0
-                  ? `Đã nhận ${money(received)}, còn thiếu ${money(Math.max(0, order.total - received))}.`
-                  : 'Đang chờ tiền về. Trang này tự cập nhật sau khi bạn trả.'}
-              </p>
+            {!expired && !received && left !== null && (
+              <p className="pay-left" role="timer">Còn <b>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b> để trả. Quá giờ đơn tự hủy.</p>
             )}
+            {asking && <p className="pay-wait" role="status">{payNote({ received, isClosed, expired, total: order.total })}</p>}
           </div>
-          <button type="button" className={busy ? 'btn light busy' : 'btn light'} disabled={busy} onClick={pay}>Trả tiền bằng mã QR</button>
+          <button type="button" className={busy ? 'btn light busy' : 'btn light'} disabled={busy || (expired && !received) || (isClosed && received > 0)} onClick={pay}>Trả tiền bằng mã QR</button>
         </section>
       )}
       <OrderDetail order={order} />

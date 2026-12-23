@@ -60,7 +60,7 @@ export default function ProductPage() {
           <ul className="perks">
             <li><Icon name="truck" />Miễn phí vận chuyển</li>
             <li><Icon name="cash" />Thanh toán khi nhận hàng hoặc chuyển khoản bằng mã QR</li>
-            <li><Icon name="shield" />Chỉ hủy được khi đơn còn Chờ xác nhận</li>
+            <li><Icon name="shield" />Chỉ hủy được khi đơn còn Chờ xác nhận và chưa trả tiền</li>
           </ul>
           <h2>Thông số kỹ thuật</h2>
           <table className="specs">

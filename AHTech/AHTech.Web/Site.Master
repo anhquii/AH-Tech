@@ -106,7 +106,7 @@
                     <ul class="ticks">
                         <li>Miễn phí vận chuyển mọi đơn</li>
                         <li>Trả khi nhận hàng hoặc chuyển khoản bằng mã QR</li>
-                        <li>Hủy được khi đơn còn Chờ xác nhận</li>
+                        <li>Hủy được khi đơn còn Chờ xác nhận và chưa trả tiền</li>
                     </ul>
                 </div>
             </div>

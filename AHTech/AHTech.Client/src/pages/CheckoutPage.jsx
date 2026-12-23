@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PAYMENT, get, money, openPayment, post, queryParam, useLoad } from '../lib';
+import { PAYMENT, PAY_MINUTES, get, money, openPayment, post, queryParam, useLoad } from '../lib';
 import { Icon, LoadState, useToast } from '../components/ui';
 
 // Icon và câu giải thích của từng cách trả, cùng thứ tự với PAYMENT
@@ -93,7 +93,7 @@ export default function CheckoutPage() {
                 <span><b>{name}</b><small>{PAYMENT_NOTE[i].text}</small></span>
               </label>
             ))}
-            {payment === 1 && <p className="alert info"><Icon name="info" />Tiền là thật, hàng và giao hàng là giả lập. Muốn thử, hãy mua món "Phím thử thanh toán" giá 10.000₫.</p>}
+            {payment === 1 && <p className="alert info"><Icon name="info" /><span><b>Trả trong {PAY_MINUTES} phút, quá giờ đơn tự hủy.</b> Tiền là thật, hàng và giao hàng là giả lập. Muốn thử, hãy mua món "Phím thử thanh toán" giá 10.000₫.</span></p>}
           </section>
         </div>
         <aside className="panel sum">

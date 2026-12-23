@@ -2,9 +2,11 @@
 // Cách chạy: node kiem_tra_luong.mjs http://localhost:5080
 // Chạy xong hãy chạy lại năm file SQL 01 đến 05 để có dữ liệu sạch.
 // Phần chuyển khoản dùng một payOS giả do chính bài này dựng lên, không tốn tiền. Trước khi mở web phải đặt:
+// Phần tự hủy lùi giờ đặt bằng sqlcmd, nên chỉ chạy được với CSDL ở máy này.
 //   AHTECH_PAYOS_URL=http://localhost:5099, AHTECH_PAYOS_CLIENT_ID=thu, AHTECH_PAYOS_API_KEY=thu, AHTECH_PAYOS_CHECKSUM_KEY=khoa-thu
 import fs from 'node:fs';
 import http from 'node:http';
+import { execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 
 const BASE = process.argv[2] ?? 'http://localhost:5080';
@@ -121,7 +123,7 @@ check('Đơn kết thúc không đi tiếp', (await admin.post('AdminOrders', 'n
 
 // --- Chuyển khoản qua payOS giả ---
 const links = new Map(); // Mã thanh toán -> { amount, paid, status }
-const payos = { down: false, payOnCancel: false, badRequest: '' };
+const payos = { down: false, payOnCancel: false, partOnCancel: false, badRequest: '' };
 const fakePayos = http.createServer(async (req, res) => {
   let text = '';
   for await (const part of req) text += part;
@@ -144,10 +146,12 @@ const fakePayos = http.createServer(async (req, res) => {
   }
   const link = links.get(code);
   if (!link) return reply('101');
+  if (link.broken) return reply('99', null, 500);
   if (cancel) {
     if (payos.payOnCancel) Object.assign(link, { paid: link.amount, status: 'PAID' });
     if (link.status !== 'PENDING') return reply('102');
     link.status = 'CANCELLED';
+    if (payos.partOnCancel) link.paid = 1000;
   }
   return reply('00', { orderCode: Number(code), amount: link.amount, amountPaid: link.paid, amountRemaining: link.amount - link.paid, status: link.status });
 });
@@ -212,6 +216,88 @@ Object.assign(linkOf(both[0]) ?? {}, { status: 'CANCELLED' });
 const again = await start(p5);
 check('Hủy ở trang payOS rồi trả lại thì có link mới', again.status === 200 && again.data?.url !== both[0].data?.url);
 check('Đơn COD không tạo được link', (await start((await minh.post('Orders', 'place', order(key))).data.id)).status === 400);
+// --- Đơn chuyển khoản tự hủy sau 3 phút ---
+const thu = await find('BP-THU-01');
+const buyThu = async (method = 1) => (await minh.post('Orders', 'place', order(thu, 1, method))).data.id;
+/** Lùi giờ đặt trong CSDL để khỏi chờ thật. */
+const age = (...ids) => execFileSync('sqlcmd', ['-S', '.\\SQLEXPRESS', '-E', '-I', '-b', '-d', 'AHTech', '-Q',
+  `UPDATE Orders SET CreatedAt = DATEADD(SECOND, -200, CreatedAt) WHERE Id IN (${ids.join(',')})`]);
+const moneyOf = (id, who = admin) => who.post('AdminOrders', 'money', { id });
+
+const fresh = await detail(await buyThu());
+check('Đơn chuyển khoản mới còn gần 180 giây', fresh.paySecondsLeft > 170 && fresh.paySecondsLeft <= 180, fresh.paySecondsLeft);
+const cod = await buyThu(0);
+check('Đơn COD không có hạn trả tiền', (await detail(cod)).paySecondsLeft === null);
+check('Khách tự hủy trong hạn thì không ghi là tự hủy', (await detail(p3)).autoCancelled === false);
+
+// Đơn lỗi được tạo trước, để chắc rằng nó không chặn các đơn phía sau
+const broken = await buyThu(), brokenLink = linkOf(await start(broken));
+const noLink = await buyThu();
+const unpaid = await buyThu(), unpaidLink = linkOf(await start(unpaid));
+const partial = await buyThu(), partialOpen = await start(partial), partialLink = linkOf(partialOpen);
+const paid = await buyThu(), paidLink = linkOf(await start(paid));
+const odd = await buyThu(), oddLink = linkOf(await start(odd));
+Object.assign(brokenLink, { broken: true });
+Object.assign(partialLink, { paid: 1000, status: 'UNDERPAID' });
+Object.assign(paidLink, { paid: thu.price, status: 'PAID' });
+Object.assign(oddLink, { status: 'PROCESSING' });
+const before = (await find('BP-THU-01')).available;
+age(broken, noLink, unpaid, partial, paid, odd, cod);
+// Không ai mở đơn. Đồng hồ trong web 15 giây quét một lần. Xem bằng danh sách, vì danh sách không hỏi payOS
+const statusOf = async (id) => (await minh.get('Orders', 'list')).data.find((o) => o.id === id);
+for (let i = 0; i < 25 && !((await statusOf(unpaid)).status === 5 && (await statusOf(paid)).isPaid); i++) await new Promise((ok) => setTimeout(ok, 1000));
+check('Quá giờ, chưa mở mã QR: web tự hủy', (await statusOf(noLink)).status === 5);
+check('Quá giờ, chưa có đồng nào: đóng mã QR rồi hủy đơn', (await statusOf(unpaid)).status === 5 && unpaidLink.status === 'CANCELLED');
+check('Quá giờ nhưng đã đủ tiền: ghi đã trả, không hủy', (await statusOf(paid)).isPaid && (await statusOf(paid)).status === 0);
+check('Quá giờ, đã nhận một phần: không hủy, không đóng mã', (await statusOf(partial)).status === 0 && partialLink.status === 'UNDERPAID');
+check('Quá giờ, payOS lỗi: chưa hủy, không chặn đơn khác', (await statusOf(broken)).status === 0);
+check('Quá giờ, payOS báo đang xử lý: chưa hủy', (await statusOf(odd)).status === 0 && oddLink.status === 'PROCESSING');
+check('Đơn COD quá 3 phút không bị hủy', (await statusOf(cod)).status === 0);
+check('Hủy xong nhả đúng hai chiếc', (await find('BP-THU-01')).available === before + 2);
+const gone = await detail(unpaid);
+check('Đơn tự hủy có ghi lý do và lịch sử', gone.autoCancelled === true && gone.history.at(-1).status === 5 && gone.paySecondsLeft === null);
+brokenLink.broken = false;
+check('payOS hết lỗi thì lượt sau hủy tiếp', (await verify(broken)).data?.isCancelled === true && (await statusOf(broken)).status === 5);
+
+const onPage = await buyThu();
+age(onPage);
+check('Trang đơn hỏi lúc hết giờ thì hủy ngay', (await verify(onPage)).data?.isCancelled === true && (await detail(onPage)).status === 5);
+const tooLate = await buyThu();
+age(tooLate);
+check('Hết giờ thì không mở được mã QR', (await start(tooLate)).status === 400);
+check('Hết giờ mà đã nhận một phần thì vẫn mở lại được mã cũ', (await start(partial)).data?.url === partialOpen.data.url);
+check('Admin không xác nhận được đơn thiếu tiền', (await confirmOrder(partial)).status === 400);
+
+const raced = await buyThu(), racedLink = linkOf(await start(raced));
+payos.payOnCancel = true;
+age(raced);
+await verify(raced);
+check('Tiền về đủ đúng lúc web đóng mã: không hủy', (await statusOf(raced)).status === 0 && racedLink.status === 'PAID');
+payos.payOnCancel = false;
+check('Sau đó đơn thành đã trả', (await verify(raced)).data?.isPaid === true);
+const racedPart = await buyThu();
+await start(racedPart);
+payos.partOnCancel = true;
+age(racedPart);
+await verify(racedPart);
+payos.partOnCancel = false;
+check('Tiền về một phần đúng lúc web đóng mã: không hủy', (await statusOf(racedPart)).status === 0);
+
+const closed = await buyThu(), closedLink = linkOf(await start(closed));
+closedLink.status = 'CANCELLED';
+const closedState = await verify(closed);
+check('Khách hủy ở trang payOS khi còn giờ: báo mã đã đóng, đơn còn', closedState.data?.isClosed === true && (await statusOf(closed)).status === 0);
+
+Object.assign(unpaidLink, { paid: thu.price, status: 'PAID' });
+await verify(unpaid);
+check('Tiền về sau khi hủy: đơn vẫn Đã hủy, không ghi đã trả', (await statusOf(unpaid)).status === 5 && !(await statusOf(unpaid)).isPaid);
+const late = await moneyOf(unpaid);
+check('Tiền về sau khi hủy: Admin thấy số tiền cần hoàn', late.data?.received === thu.price && late.data.isPaid === false, JSON.stringify(late));
+check('Admin thấy số tiền khách chuyển thiếu', (await moneyOf(partial)).data?.received === 1000);
+check('Khách không gọi được phần xem tiền của Admin', (await moneyOf(partial, minh)).status === 403);
+const thuRow = await stock('BP-THU-01', 3);
+check('Kho báo thêm số khách còn đặt được', thuRow.available === (await find('BP-THU-01')).available && thuRow.available < thuRow.remaining, JSON.stringify(thuRow));
+
 fakePayos.close();
 fakePayos.closeAllConnections();
 

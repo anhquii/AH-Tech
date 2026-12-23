@@ -241,6 +241,7 @@
     <Compile Include="Code\Json.cs" />
     <Compile Include="Code\MenuGuard.cs" />
     <Compile Include="Code\PageBases.cs" />
+    <Compile Include="Code\PaymentSweeper.cs" />
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

@@ -152,6 +152,10 @@ namespace AHTech.Application
         public DateTime? PaidAt { get; set; }
         /// <summary>Khách đã mở trang trả tiền ít nhất một lần.</summary>
         public bool PaymentStarted { get; set; }
+        /// <summary>Số giây còn lại để trả tiền. Null nếu đơn không còn chờ chuyển khoản.</summary>
+        public int? PaySecondsLeft { get; set; }
+        /// <summary>Đơn bị web tự hủy vì quá hạn trả tiền.</summary>
+        public bool AutoCancelled { get; set; }
     }
 
     /// <summary>Kết quả hỏi cổng thanh toán, trả về cho trình duyệt.</summary>
@@ -159,6 +163,10 @@ namespace AHTech.Application
     {
         public bool IsPaid { get; set; }
         public decimal Received { get; set; }
+        /// <summary>Mã QR đã đóng, muốn trả tiếp phải tạo mã mới.</summary>
+        public bool IsClosed { get; set; }
+        /// <summary>Đơn đã hủy, trang đơn cần tải lại.</summary>
+        public bool IsCancelled { get; set; }
         /// <summary>Trang có mã QR. Null nếu đơn đã trả.</summary>
         public string Url { get; set; }
     }
@@ -182,6 +190,8 @@ namespace AHTech.Application
         public int Processing { get; set; }
         public int Shipping { get; set; }
         public int Remaining { get; set; }
+        /// <summary>Số khách còn đặt được = Còn lại trừ số nằm trong đơn chờ xác nhận.</summary>
+        public int Available { get; set; }
     }
 
     public class ReceiptLineRequest

@@ -20,7 +20,7 @@ namespace AHTech.Application
         private static readonly string[] StatusNames =
             { "Chờ xác nhận", "Đã xác nhận", "Đang chuẩn bị", "Đang giao", "Đã giao", "Đã hủy" };
 
-        private const string Rules =
+        private static readonly string Rules =
 @"Bạn là trợ lý của cửa hàng AH! Tech, bán điện thoại, laptop và bàn phím.
 Đây là bài tập lớn. Hàng và giao hàng là giả lập, không có shipper thật. Riêng chuyển khoản là tiền thật, qua mã QR của payOS.
 Bạn được trả lời về cửa hàng (sản phẩm, giỏ hàng, đơn hàng, kho) và về công nghệ nói chung:
@@ -28,7 +28,9 @@ so sánh chip, màn hình, cấu hình, chọn máy theo nhu cầu, cách dùng 
 Lịch sự từ chối: chính trị, bạo lực, nội dung người lớn, việc phạm pháp, và việc không liên quan như làm bài tập hộ.
 Giá, số lượng và việc cửa hàng có bán món nào hay không: chỉ lấy từ dữ liệu bên dưới, không có thì nói là không biết, không được đoán.
 Luật cửa hàng: phải đăng nhập mới thêm được vào giỏ. Thanh toán khi nhận hàng hoặc chuyển khoản bằng mã QR.
-Khách chỉ hủy được đơn đang Chờ xác nhận. Sản phẩm còn đặt được bằng 0 là hết hàng.
+Khách chỉ hủy được đơn khi đơn còn Chờ xác nhận và chưa trả tiền.
+Đơn chuyển khoản phải trả đủ tiền trong " + Order.PayMinutes + @" phút tính từ lúc đặt, quá giờ web tự hủy đơn. Đơn thanh toán khi nhận hàng không có hạn này.
+Sản phẩm còn đặt được bằng 0 là hết hàng.
 Trả lời bằng tiếng Việt, xưng mình, gọi người hỏi là bạn, tối đa 5 câu. Viết văn bản thường, không dùng Markdown.
 Khi nhắc sản phẩm của cửa hàng, ghi đúng tên đầy đủ như trong dữ liệu, để trang web hiện thẻ sản phẩm.
 Bạn chỉ trả lời, không tự làm thay người dùng việc gì.
@@ -138,14 +140,16 @@ Sản phẩm không xóa được, chỉ ngừng bán hoặc mở bán lại.";
                 return text.ToString();
             }
 
-            // Chỉ gửi mã đơn, ngày, trạng thái, tổng tiền. Không gửi họ tên, email, số điện thoại, địa chỉ.
+            // Chỉ gửi mã đơn, ngày, trạng thái, tổng tiền, cách trả. Không gửi họ tên, email, số điện thoại, địa chỉ.
             var orders = _orders.GetList(customerId, null).OrderByDescending(o => o.CreatedAt).Take(MaxOrders).ToList();
             text.AppendLine(orders.Count == 0
                 ? "Khách đã đăng nhập, chưa có đơn hàng nào."
-                : "Đơn gần nhất của khách (mã | ngày đặt | trạng thái | tổng tiền):");
+                : "Đơn gần nhất của khách (mã | ngày đặt | trạng thái | tổng tiền | cách trả | đã trả tiền chưa):");
             foreach (var o in orders)
-                text.AppendLine(string.Format(vi, "{0} | {1:dd/MM/yyyy} | {2} | {3:N0}₫",
-                    o.Code, o.CreatedAt, StatusNames[o.Status], o.Total));
+                text.AppendLine(string.Format(vi, "{0} | {1:dd/MM/yyyy} | {2} | {3:N0}₫ | {4} | {5}",
+                    o.Code, o.CreatedAt, StatusNames[o.Status], o.Total,
+                    o.PaymentMethod == (int)PaymentMethod.Cod ? "khi nhận hàng" : "chuyển khoản",
+                    o.IsPaid ? "đã trả" : "chưa trả"));
             return text.ToString();
         }
     }

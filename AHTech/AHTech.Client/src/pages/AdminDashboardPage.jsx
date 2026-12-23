@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ORDER_STATUS, dateTime, get, money, useLoad } from '../lib';
 import { Icon, LoadState, StatusTag } from '../components/ui';
 
-const LOW = 5; // còn từ 5 chiếc trở xuống là sắp hết
+const LOW = 5; // khách còn đặt được từ 5 chiếc trở xuống là sắp hết
 
 /** Doanh thu từng ngày, chỉ cộng đơn Đã giao, tính theo ngày đặt. */
 function revenue(orders, days) {
@@ -111,7 +111,7 @@ export default function AdminDashboardPage({ name }) {
   const hour = new Date().getHours();
   const hello = hour < 12 ? 'Chào buổi sáng' : hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
   const sum = bars.reduce((t, b) => t + b.total, 0);
-  const low = stock.data.filter((p) => p.remaining <= LOW).length;
+  const low = stock.data.filter((p) => p.available <= LOW).length;
 
   return (
     <>

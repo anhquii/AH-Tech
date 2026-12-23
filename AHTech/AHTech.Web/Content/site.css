@@ -428,6 +428,9 @@ small.code { font-size: 12px; }
 .transfer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: var(--gap-3); padding: 26px 28px; border-radius: 22px; background: radial-gradient(120% 160% at 100% 0%, rgba(90, 169, 255, .28), rgba(17, 17, 19, 0) 55%), var(--bar); color: var(--on-bar); }
 .transfer h2 { margin: 14px 0; font-size: 20px; }
 .transfer dl { grid-template-columns: auto auto; justify-content: start; gap: 4px 48px; }
+.pay-left { margin: 14px 0 0; font-size: 14px; }
+.pay-left b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.why { margin: 16px 0 0; font-size: 14px; }
 .pay-wait { margin: 14px 0 0; color: var(--bar-mute); font-size: 14px; }
 .transfer dt { color: var(--bar-mute); font-size: 13px; }
 .transfer dd { font-size: 20px; font-weight: 600; }

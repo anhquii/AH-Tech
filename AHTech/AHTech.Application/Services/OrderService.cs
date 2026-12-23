@@ -72,7 +72,7 @@ namespace AHTech.Application
         {
             var order = _queries.GetDetail(orderId);
             if (order == null || order.UserId != userId) throw new NotFoundException("Không tìm thấy đơn hàng.");
-            return order;
+            return AddPayTime(order);
         }
 
         // ---------- Admin ----------
@@ -83,7 +83,7 @@ namespace AHTech.Application
         {
             var order = _queries.GetDetail(orderId);
             if (order == null) throw new NotFoundException("Không tìm thấy đơn hàng.");
-            return order;
+            return AddPayTime(order);
         }
 
         /// <summary>Chuyển đơn sang bước kế. Chỉ bước xác nhận mới trừ kho.</summary>
@@ -107,6 +107,22 @@ namespace AHTech.Application
         }
 
         // ---------- Dùng chung ----------
+
+        /// <summary>
+        /// Tính số giây còn lại để trả tiền theo giờ server, và nhận ra đơn bị web tự hủy.
+        /// CSDL không có cột lý do hủy: đơn chuyển khoản chưa trả mà hủy sau hạn thì coi là tự hủy.
+        /// </summary>
+        private static OrderDetailDto AddPayTime(OrderDetailDto order)
+        {
+            if (order.PaymentMethod != (int)PaymentMethod.BankTransfer || order.IsPaid) return order;
+            var deadline = order.CreatedAt.AddMinutes(Order.PayMinutes);
+            if (order.Status == (int)OrderStatus.Pending)
+                order.PaySecondsLeft = (int)Math.Ceiling(Math.Max(0, (deadline - Clock.Now).TotalSeconds));
+            if (order.Status == (int)OrderStatus.Cancelled)
+                order.AutoCancelled = order.History.Any(h =>
+                    h.Status == (int)OrderStatus.Cancelled && h.ChangedAt >= deadline);
+            return order;
+        }
 
         private Order FindOrder(int id)
         {

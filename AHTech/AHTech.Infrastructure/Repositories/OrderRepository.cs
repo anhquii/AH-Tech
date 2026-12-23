@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data.Linq;
 using System.Linq;
 using AHTech.Application;
@@ -33,6 +34,13 @@ namespace AHTech.Infrastructure
         {
             return _db.Orders.Where(o => o.RequestId == requestId && o.UserId == userId)
                 .Select(o => (int?)o.Id).SingleOrDefault();
+        }
+
+        public List<int> FindUnpaidTransferIds(DateTime createdBefore)
+        {
+            return _db.Orders.Where(o => o.PaymentMethod == (int)PaymentMethod.BankTransfer
+                    && o.Status == (int)OrderStatus.Pending && !o.IsPaid && o.CreatedAt <= createdBefore)
+                .OrderBy(o => o.Id).Select(o => o.Id).ToList();
         }
 
         public int Add(Order order)

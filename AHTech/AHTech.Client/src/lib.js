@@ -117,6 +117,7 @@ export function notifyCart(cart) {
 export const ORDER_STATUS = [
   'Chờ xác nhận', 'Đã xác nhận', 'Đang chuẩn bị', 'Đang giao', 'Đã giao', 'Đã hủy',
 ];
+export const PAY_MINUTES = 3; // Cùng số với Order.PayMinutes ở server. Giờ thật do server tính, số này chỉ để viết câu
 export const PAYMENT = ['Thanh toán khi nhận hàng', 'Chuyển khoản bằng mã QR'];
 export const RECEIPT_STATUS = ['Chờ xác nhận', 'Đã xác nhận', 'Đã hoàn tác'];
 export const CATEGORIES = [

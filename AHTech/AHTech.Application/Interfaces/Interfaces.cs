@@ -81,6 +81,8 @@ namespace AHTech.Application
     {
         Order Find(int id);
         int? FindIdByRequest(Guid requestId, int userId);
+        /// <summary>Đơn chuyển khoản còn chờ, chưa trả, đặt trước thời điểm này.</summary>
+        List<int> FindUnpaidTransferIds(DateTime createdBefore);
         int Add(Order order);
         void Update(Order order);
     }

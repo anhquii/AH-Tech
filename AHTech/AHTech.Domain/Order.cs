@@ -48,6 +48,9 @@ namespace AHTech.Domain
 
     public class Order
     {
+        /// <summary>Đơn chuyển khoản phải trả đủ tiền trong số phút này, tính từ lúc đặt. Quá giờ thì web tự hủy.</summary>
+        public const int PayMinutes = 3;
+
         private readonly List<StatusChange> _newChanges = new List<StatusChange>();
 
         public int Id { get; private set; }
@@ -64,6 +67,18 @@ namespace AHTech.Domain
         public DateTime CreatedAt { get; private set; }
         public List<OrderItem> Items { get; private set; }
         public decimal Total { get { return Items.Sum(i => i.Amount); } }
+
+        public DateTime PayDeadline { get { return CreatedAt.AddMinutes(PayMinutes); } }
+
+        /// <summary>Đơn chuyển khoản còn chờ, chưa trả tiền mà đã quá hạn. Đơn COD không bao giờ quá hạn.</summary>
+        public bool IsOverdue
+        {
+            get
+            {
+                return PaymentMethod == PaymentMethod.BankTransfer && Status == OrderStatus.Pending
+                    && !IsPaid && Clock.Now >= PayDeadline;
+            }
+        }
 
         /// <summary>Những lần đổi trạng thái chưa lưu xuống CSDL.</summary>
         public IEnumerable<StatusChange> NewChanges { get { return _newChanges; } }
@@ -98,9 +113,16 @@ namespace AHTech.Domain
             if (IsPaid) throw new DomainException("Đơn đã thanh toán.");
         }
 
+        /// <summary>Hết giờ thì không tạo mã QR mới.</summary>
+        public void CheckInTime()
+        {
+            if (IsOverdue) throw new DomainException("Đã hết " + PayMinutes + " phút để trả tiền. Hãy đặt lại đơn mới.");
+        }
+
         public void SetPaymentLink(long code, string url)
         {
             CheckCanPay();
+            CheckInTime();
             PaymentCode = code; PaymentUrl = url;
         }
 
@@ -118,6 +140,13 @@ namespace AHTech.Domain
                 throw new DomainException("Chỉ hủy được đơn đang chờ xác nhận.");
             if (IsPaid) throw new DomainException("Đơn đã nhận tiền nên không tự hủy được. Hãy liên hệ cửa hàng.");
             ChangeStatus(OrderStatus.Cancelled, userId);
+        }
+
+        /// <summary>Web tự hủy đơn quá hạn. Lịch sử ghi chủ đơn, vì không có tài khoản nào đứng tên web.</summary>
+        public void AutoCancel()
+        {
+            if (!IsOverdue) throw new DomainException("Đơn chưa quá hạn trả tiền.");
+            ChangeStatus(OrderStatus.Cancelled, UserId);
         }
 
         /// <summary>

@@ -6,6 +6,9 @@ namespace AHTech.Web
 {
     public class Global : HttpApplication
     {
+        protected void Application_Start(object sender, EventArgs e) { PaymentSweeper.Start(); }
+        protected void Application_End(object sender, EventArgs e) { PaymentSweeper.Stop(); }
+
         /// <summary>Có Session rồi, chặn trang mà menu đã bị tắt quyền cho người này.</summary>
         protected void Application_PostAcquireRequestState(object sender, EventArgs e)
         {

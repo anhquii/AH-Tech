@@ -6,8 +6,8 @@ Website bán đồ công nghệ, làm cho bài tập lớn môn lập trình web
 
 **Khách hàng**
 - Xem, tìm và lọc sản phẩm theo hãng, theo giá
-- Giỏ hàng, đặt hàng, theo dõi đơn, hủy đơn khi còn chờ xác nhận
-- Chuyển khoản bằng mã QR qua payOS
+- Giỏ hàng, đặt hàng, theo dõi đơn, hủy đơn khi còn chờ xác nhận và chưa trả tiền
+- Chuyển khoản bằng mã QR qua payOS, quá 3 phút chưa trả thì đơn tự hủy
 - Hỏi trợ lý chat (Gemini) về sản phẩm và công nghệ
 
 **Quản trị**

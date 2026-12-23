@@ -1,5 +1,5 @@
-import { ORDER_STATUS, PAYMENT, dateTime, money } from '../lib';
-import { StatusTag } from './ui';
+import { ORDER_STATUS, PAYMENT, PAY_MINUTES, dateTime, money } from '../lib';
+import { Icon, StatusTag } from './ui';
 
 /** Chi tiết đơn, dùng chung cho khách và Admin. */
 export default function OrderDetail({ order }) {
@@ -18,6 +18,7 @@ export default function OrderDetail({ order }) {
           );
         })}
       </ol>
+      {order.autoCancelled && <p className="alert info why"><Icon name="info" />Tự hủy vì quá {PAY_MINUTES} phút chưa trả tiền.</p>}
       </div>
       <div className="two">
         <div className="panel">
