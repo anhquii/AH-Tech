@@ -103,6 +103,16 @@ export function useLoad(load, deps, initial = null) {
   return { data, setData, error, reload };
 }
 
+/** Trả về giá trị sau khi nó đứng yên một lúc. Dùng cho ô tìm: gõ xong mới gọi server, đỡ gọi từng phím. */
+export function useDebounced(value, wait = 300) {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), wait);
+    return () => clearTimeout(timer); // Đổi tiếp trước khi hết giờ thì hủy hẹn cũ, đếm lại từ đầu
+  }, [value, wait]);
+  return settled;
+}
+
 // ---------- Tiện ích ----------
 
 export const money = (n) => n.toLocaleString('vi-VN') + '₫';

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { get, money, pageData, queryParam, useLoad } from '../lib';
+import { useState } from 'react';
+import { get, money, pageData, queryParam, useDebounced, useLoad } from '../lib';
 import { Empty, Icon, LoadState, useToast } from '../components/ui';
 import ProductCard from '../components/ProductCard';
 import useAddToCart from '../components/useAddToCart';
@@ -34,25 +34,14 @@ function PriceRange({ lo, hi, onChange }) {
 
 export default function ShopPage() {
   const [keyword, setKeyword] = useState(queryParam('q'));
-  const [search, setSearch] = useState(keyword);
+  const search = useDebounced(keyword);
   const [category, setCategory] = useState(queryParam('category'));
   const [brands, setBrands] = useState(() => (queryParam('brand') ? [Number(queryParam('brand'))] : []));
   const [price, setPrice] = useState([0, MAX]);
-  const [priceSearch, setPriceSearch] = useState(price);
+  const priceSearch = useDebounced(price);
   const [start] = useState(pageData);
   const toast = useToast();
   const addToCart = useAddToCart(toast);
-
-  // Gõ xong 300 mili giây mới tìm, đỡ gọi server liên tục
-  useEffect(() => {
-    const timer = setTimeout(() => setSearch(keyword), 300);
-    return () => clearTimeout(timer);
-  }, [keyword]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setPriceSearch(price), 300);
-    return () => clearTimeout(timer);
-  }, [price]);
 
   const options = useLoad(() => get('Catalog', 'options'), [], start.options);
   // Đổi bất kỳ bộ lọc nào thì React tự tải lại danh sách

@@ -12,6 +12,7 @@ import AdminInventoryPage from './pages/AdminInventoryPage';
 import AssistantPage from './pages/AssistantPage';
 import CartBadge from './components/CartBadge';
 import ChatWidget from './components/ChatWidget';
+import SearchBox from './components/SearchBox';
 
 // Trang .aspx đặt <div data-react="home">, ở đây chọn component tương ứng để vẽ vào đó
 const components = {
@@ -23,6 +24,7 @@ const components = {
   orders: OrdersPage,
   'cart-badge': CartBadge,
   chat: ChatWidget,
+  search: SearchBox,
   assistant: AssistantPage,
   'admin-dashboard': AdminDashboardPage,
   'admin-orders': AdminOrdersPage,

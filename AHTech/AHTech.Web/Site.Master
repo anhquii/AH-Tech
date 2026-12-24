@@ -65,7 +65,7 @@
                 <details class="search">
                     <summary aria-label="Tìm sản phẩm" title="Tìm sản phẩm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" /></svg></summary>
                     <form action="/Shop.aspx" method="get" role="search">
-                        <label><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" /></svg><input type="search" name="q" placeholder="Tìm theo tên hoặc hãng" aria-label="Tìm sản phẩm" /></label>
+                        <div class="search-box" data-react="search"><label><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3" /></svg><input type="search" name="q" placeholder="Tìm theo tên hoặc hãng" aria-label="Tìm sản phẩm" /></label></div>
                         <button type="button" class="link" data-close-search>Hủy</button>
                     </form>
                 </details>
