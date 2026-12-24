@@ -15,7 +15,7 @@ namespace AHTech.Infrastructure
             IQueryable<Order> q = _db.Orders;
             if (userId != null) q = q.Where(o => o.UserId == userId);
             if (status != null) q = q.Where(o => o.Status == status);
-            return q.OrderByDescending(o => o.Id).Select(o => new OrderSummaryDto
+            return q.OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id).Select(o => new OrderSummaryDto
             {
                 Id = o.Id, Customer = o.User.FullName, CreatedAt = o.CreatedAt, Status = o.Status,
                 PaymentMethod = o.PaymentMethod, IsPaid = o.IsPaid, Total = o.Total,

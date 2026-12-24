@@ -1,6 +1,6 @@
 // Kiểm tra tự động các luật bán hàng qua web đang chạy.
 // Cách chạy: node kiem_tra_luong.mjs http://localhost:5080
-// Chạy xong hãy chạy lại sáu file SQL 01 đến 06 để có dữ liệu sạch.
+// Chạy xong hãy chạy lại bảy file SQL 01 đến 07 để có dữ liệu sạch.
 // Phần chuyển khoản dùng một payOS giả do chính bài này dựng lên, không tốn tiền. Trước khi mở web phải đặt:
 // Phần tự hủy lùi giờ đặt bằng sqlcmd, nên chỉ chạy được với CSDL ở máy này. Web nối vào CSDL khác thì đặt tên đó ở biến AHTECH_DB.
 //   AHTECH_PAYOS_URL=http://localhost:5099, AHTECH_PAYOS_CLIENT_ID=thu, AHTECH_PAYOS_API_KEY=thu, AHTECH_PAYOS_CHECKSUM_KEY=khoa-thu
