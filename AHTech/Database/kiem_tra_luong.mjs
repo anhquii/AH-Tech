@@ -1,6 +1,6 @@
 // Kiểm tra tự động các luật bán hàng qua web đang chạy.
 // Cách chạy: node kiem_tra_luong.mjs http://localhost:5080
-// Chạy xong hãy chạy lại năm file SQL 01 đến 05 để có dữ liệu sạch.
+// Chạy xong hãy chạy lại sáu file SQL 01 đến 06 để có dữ liệu sạch.
 // Phần chuyển khoản dùng một payOS giả do chính bài này dựng lên, không tốn tiền. Trước khi mở web phải đặt:
 // Phần tự hủy lùi giờ đặt bằng sqlcmd, nên chỉ chạy được với CSDL ở máy này. Web nối vào CSDL khác thì đặt tên đó ở biến AHTECH_DB.
 //   AHTECH_PAYOS_URL=http://localhost:5099, AHTECH_PAYOS_CLIENT_ID=thu, AHTECH_PAYOS_API_KEY=thu, AHTECH_PAYOS_CHECKSUM_KEY=khoa-thu
@@ -67,6 +67,22 @@ const mail = `test${Date.now()}@ahtech.test`, phone = '09' + String(Date.now()).
 const reg = { txtName: 'Người Thử', txtEmail: mail, txtPhone: phone, txtPassword: 'ThuNghiem1', txtConfirm: 'ThuNghiem1', btnRegister: 'x' };
 check('Đăng ký mới', (await guest.form('/Register.aspx', reg)).status === 302);
 check('Đăng ký trùng email bị chặn', decode(await (await guest.form('/Register.aspx', reg)).text()).includes('Email đã được sử dụng'));
+
+// --- Cookie và chặn đoán mật khẩu ---
+const marks = (await new Client().login(lanAcc)).headers.getSetCookie().filter((c) => /^(ASP\.NET_SessionId|AHSignedIn)=/.test(c));
+check('Cookie chỉ có cờ Secure khi chạy https', marks.length === 2 && marks.every((c) => /;\s*secure/i.test(c) === BASE.startsWith('https:')), marks.join(' | '));
+// Tài khoản riêng, vì cuối phần này nó bị chặn 15 phút
+const triedAcc = { email: 'khoa-' + mail, password: 'ThuNghiem1' };
+await guest.form('/Register.aspx', { ...reg, txtEmail: triedAcc.email, txtPhone: '08' + phone.slice(2) });
+for (let i = 0; i < 9; i++) await new Client().login({ ...triedAcc, password: 'sai-' + i });
+check('Sai 9 lần vẫn đăng nhập đúng được', (await new Client().login(triedAcc)).status === 302);
+const tries = await Promise.all(Array.from({ length: 10 }, (_, i) => new Client().login({ ...triedAcc, email: i % 2 ? triedAcc.email.toUpperCase() : triedAcc.email, password: 'sai-' + i })));
+check('Đăng nhập đúng thì đếm lại từ đầu', !decode(await tries.at(-1).text()).includes('quá 10 lần'));
+const lockedOut = await new Client().login(triedAcc);
+check('Sai 10 lần thì bị chặn, kể cả khi nhập đúng', lockedOut.status === 200 && decode(await lockedOut.text()).includes('quá 10 lần'), lockedOut.status);
+const wideLetter = await new Client().login({ ...triedAcc, email: triedAcc.email.replace('t', '\uff54') });
+check('Đổi kiểu chữ trong email không lách được', wideLetter.status === 200, wideLetter.status);
+check('Tài khoản khác cùng mạng không bị chặn', (await new Client().login(lanAcc)).status === 302);
 
 // --- Tìm và lọc ---
 const asus = (await guest.get('Catalog', 'search', { q: 'ASUS', category: 2, min: 10000000, max: 20000000 })).data;

@@ -15,8 +15,10 @@ namespace AHTech.Application
 
         public User Login(string email, string password)
         {
-            var user = _users.FindByEmail((email ?? "").Trim().ToLowerInvariant());
-            if (user == null || !_hasher.Verify(password ?? "", user.PasswordHash))
+            email = (email ?? "").Trim().ToLowerInvariant();
+            var user = _users.FindByEmail(email);
+            // SQL Server coi chữ thường và chữ rộng (ａ) là một. Phải khớp từng ký tự, để không đổi kiểu chữ mà lách số lần thử
+            if (user == null || user.Email != email || !_hasher.Verify(password ?? "", user.PasswordHash))
                 throw new DomainException("Email hoặc mật khẩu không đúng.");
             return user;
         }
