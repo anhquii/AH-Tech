@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { queryParam, userKind } from '../lib';
+import Ant from '../components/Ant';
 import { AI_NOTE, ChatForm, ChatProducts, Dots } from '../components/ChatParts';
 import { Icon } from '../components/ui';
 import useChat from '../components/useChat';
+import useMood from '../components/useMood';
 
 const isAdmin = userKind() === 'admin';
 const ASKS = isAdmin
@@ -19,6 +21,7 @@ function backUrl() {
 
 export default function AssistantPage() {
   const { messages, busy, ask, clear } = useChat();
+  const mood = useMood(messages, busy);
   const endRef = useRef(null);
   const empty = messages.length === 0;
 
@@ -44,11 +47,12 @@ export default function AssistantPage() {
       <main id="main">
         <div className="ask-glow" />
         <header>
-          <b><i className="dot" />Trợ lý AH! Tech</b>
+          <b><Ant mood={mood} />Kiến Không Ngủ<small>Trợ lý AH! Tech</small></b>
           <a className="round" href={backUrl() + '#tro-ly'} aria-label="Thu nhỏ về khung chat" title="Thu nhỏ"><Icon name="shrink" /></a>
         </header>
         {empty ? (
           <div className="ask-empty">
+            <Ant mood={mood} />
             <h1>{isAdmin ? 'Hôm nay bạn cần xem gì?' : 'Hôm nay bạn muốn tìm máy gì?'}</h1>
             <ChatForm onAsk={ask} busy={busy} placeholder={isAdmin ? 'Hỏi về đơn hàng, kho hay sản phẩm' : 'Hỏi về điện thoại, laptop, bàn phím hay đơn hàng của bạn'} />
             <div className="ask-chips">{ASKS.map((q) => <button type="button" key={q} onClick={() => ask(q)}>{q}</button>)}</div>
@@ -60,12 +64,12 @@ export default function AssistantPage() {
                 ? <p key={i} className="ask-user">{m.text}</p>
                 : (
                   <div key={i} className="ask-bot">
-                    <span className="ask-face"><i className="dot" /></span>
+                    <span className="ask-face"><Ant {...(!busy && i === messages.length - 1 ? { mood } : { still: true })} /></span>
                     <div><p className={m.error ? 'bad' : ''}>{m.text}</p><ChatProducts products={m.products} /></div>
                   </div>
                 )))}
               {busy && (
-                <div className="ask-bot wait-bot"><span className="ask-face"><i className="dot" /></span><Dots /><small>Đang xem kho và soạn câu trả lời</small></div>
+                <div className="ask-bot wait-bot"><span className="ask-face"><Ant mood="think" /></span><Dots /><small>Đang xem kho và soạn câu trả lời</small></div>
               )}
               <div ref={endRef} />
             </div>

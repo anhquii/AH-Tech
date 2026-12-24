@@ -11,7 +11,7 @@
                 <h1>AH Tech<br /><em>Công nghệ dành cho bạn</em></h1>
                 <div>
                     <a href="/Shop.aspx" class="btn primary">Xem cửa hàng</a>
-                    <button type="button" class="btn glass">Hỏi trợ lý</button>
+                    <button type="button" class="btn glass">Hỏi Kiến</button>
                 </div>
             </div>
         </section>

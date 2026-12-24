@@ -629,16 +629,29 @@ dd { margin: 0; }
 .table .btn + .btn { margin-left: 8px; }
 
 /* ---------- Trợ lý: khung nhỏ và trang riêng, nền tối ---------- */
+/* Linh vật Kiến Không Ngủ, hình vẽ ở Ant.jsx */
+.ant { display: block; width: 32px; height: 32px; flex: none; overflow: visible; }
+.ant-head { animation: ant-breathe 3.2s ease-in-out infinite alternate; }
+.ant.happy .ant-head { animation: ant-hop .7s ease-in-out infinite alternate; }
+.ant-eye { transform-box: fill-box; transform-origin: center; animation: ant-blink 4.6s infinite; }
+.ant-talk { transform-box: fill-box; transform-origin: center; animation: ant-talk .36s ease-in-out infinite alternate; }
+.ant-feeler { transform-origin: 98px 46px; animation: ant-sway 3.2s ease-in-out infinite alternate; }
+.ant-feeler.right { transform-origin: 142px 46px; animation-direction: alternate-reverse; }
+.ant.think .ant-feeler { animation-duration: .7s; }
+.ant.still * { animation: none; }
+@keyframes ant-breathe { to { transform: translateY(2px); } }
+@keyframes ant-hop { to { transform: translateY(-8px); } }
+@keyframes ant-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+@keyframes ant-talk { from { transform: scaleY(.35); } }
+@keyframes ant-sway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 .chat { position: fixed; right: 40px; bottom: 32px; z-index: 50; }
-.chat-toggle { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 12px 30px rgba(0, 0, 0, .25); }
+.chat-toggle { padding-left: 14px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 12px 30px rgba(0, 0, 0, .25); }
 .chat-box { width: 400px; height: min(640px, calc(100vh - 64px)); display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; background: radial-gradient(80% 40% at 50% 0%, rgba(0, 88, 204, .28), transparent 100%), #0A0A0B; color: var(--on-bar); box-shadow: 0 30px 80px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .08), 0 0 60px rgba(0, 88, 204, .25); animation: drop .2s ease; }
 .chat-box header { display: flex; align-items: center; gap: 12px; padding: 14px 10px 14px 18px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
 .chat-box .round, .ask-page .round { background: none; color: var(--bar-mute); }
 .chat-box .round:hover, .ask-page .round:hover { background: rgba(255, 255, 255, .08); color: var(--on-bar); }
 .chat-box header .round + .round { margin-left: -12px; }
-.chat-face { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(90, 169, 255, .14); color: var(--accent-dark); }
-.chat-face .ic { width: 16px; height: 16px; }
-.chat-face::after { content: ""; position: absolute; right: 0; bottom: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-dark); box-shadow: 0 0 0 2px #0A0A0B; }
+.chat-face { position: relative; display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: rgba(90, 169, 255, .14); }
 .chat-name { flex: 1; line-height: 1.3; }
 .chat-name b { display: block; font-size: 14px; font-weight: 600; }
 .chat-name small { color: var(--bar-mute); font-size: 12px; }
@@ -689,7 +702,9 @@ body.ask { background: #050507; color: var(--on-bar); color-scheme: dark; }
 .ask-page main > :not(.ask-glow) { position: relative; }
 .ask-page main > header { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; height: 64px; padding: 0 20px 0 28px; background: rgba(5, 5, 7, .7); backdrop-filter: blur(12px); }
 .ask-page header b { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.ask-page header b small { color: var(--bar-mute); font-size: 12px; font-weight: 400; }
 .ask-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px 24px 96px; }
+.ask-empty .ant { width: 128px; height: 128px; margin-bottom: -8px; }
 .ask-empty h1 { margin: 0; font-size: 40px; letter-spacing: -.035em; }
 .ask-page .chat-form { position: relative; width: min(720px, 100%); padding: 0; }
 .ask-page .chat-form input:not([type=radio]) { height: 64px; padding: 0 124px 0 26px; border-radius: 32px; background: rgba(22, 22, 24, .85); font-size: 16px; }
@@ -704,7 +719,7 @@ body.ask { background: #050507; color: var(--on-bar); color-scheme: dark; }
 .ask-bot { display: flex; gap: 16px; }
 .ask-bot > div { flex: 1; min-width: 0; }
 .ask-bot p { margin: 4px 0 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.65; }
-.ask-face { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: #161618; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.ask-face { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: #161618; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
 .ask-bot .chat-products { grid-template-columns: 1fr 1fr; margin-top: 16px; }
 .wait-bot { align-items: center; }
 .wait-bot small { color: var(--bar-mute); font-size: 13px; }
@@ -716,6 +731,7 @@ body.ask { background: #050507; color: var(--on-bar); color-scheme: dark; }
   .card, .tile { transition: none; }
   .rail-card, .rail-card::after, .face.mirror { animation-play-state: paused; }
   .ask-glow, .sk, .dots i, .toast, .chat-box { animation: none; }
+  .ant * { animation: none !important; }
 }
 
 /* Trang Phân quyền */

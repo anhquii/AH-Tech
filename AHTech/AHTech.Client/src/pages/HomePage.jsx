@@ -62,7 +62,7 @@ export default function HomePage() {
           <h1>AH Tech<br /><em>Công nghệ dành cho bạn</em></h1>
           <div>
             <a href="/Shop.aspx" className="btn primary">Xem cửa hàng</a>
-            <button type="button" className="btn glass" onClick={() => window.dispatchEvent(new Event('open-chat'))}>Hỏi trợ lý</button>
+            <button type="button" className="btn glass" onClick={() => window.dispatchEvent(new Event('open-chat'))}>Hỏi Kiến</button>
           </div>
         </div>
       </section>
